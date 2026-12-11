@@ -175,9 +175,12 @@ docs/index.html              tracker site, served by GitHub Pages
 docs/data/tracker.json       tracker data: tasks, BOM, decisions, design staging
 docs/.nojekyll               serve docs/ as plain files
 tools/build_tracker_md.py    regenerates TRACKER.md from tracker.json
+pc/README.md                 cabinet PC setup: state, decisions, account move, open items
+pc/scripts/                  PowerShell scripts that set up the PC (copy of C:\Arcade\Scripts)
+pc/*.cmd                     double-click wrappers for arcade mode and first sign-in setup
 ```
 
-Suggested homes for the rest of the work as it lands: `cad/` (Onshape exports, STEP), `panel/` (laser DXF/SVG and engraving art), `cnc/` (DXFs, nests, toolpaths), `prints/` (port modules and other printed parts), `firmware/` (GP2040-CE configs), `pc/` (BIOS and Windows setup notes), `photos/`.
+Suggested homes for the rest of the work as it lands: `cad/` (Onshape exports, STEP), `panel/` (laser DXF/SVG and engraving art), `cnc/` (DXFs, nests, toolpaths), `prints/` (port modules and other printed parts), `firmware/` (GP2040-CE configs), `photos/`. BIOS notes go in `pc/`.
 
 ## Tracker
 
