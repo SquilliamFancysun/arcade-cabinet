@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Countertop Arcade Build</title>
+<meta name="description" content="Build tracker for a 2-player countertop arcade cabinet: cabinet, computer and controller tracks, BOM and design decisions.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%275%27 cy=%2716%27 r=%274%27 fill=%27%23e2302e%27/%3E%3Ccircle cx=%2712.3%27 cy=%2716%27 r=%274%27 fill=%27%23f2c230%27/%3E%3Ccircle cx=%2719.7%27 cy=%2716%27 r=%274%27 fill=%27%232ea35a%27/%3E%3Ccircle cx=%2727%27 cy=%2716%27 r=%274%27 fill=%27%232f6fd6%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* A service-manual sheet: masthead + tab rail, summary before detail; three build tracks share one grid. */
+  --bg: #eef0f3;
+  --card: #ffffff;
+  --ink: #15171c;
+  --muted: #5b6270;
+  --line: #d5d9e0;
+  --line2: #e8eaee;
+  --accent: #cf2a2f;
+  --cab: #a9661f;
+  --pc: #2c66c9;
+  --ctl: #cf2a2f;
+  --good: #1d8550;
+  --warn: #a87006;
+  --acr: #8e7cc3;
+  --wood: #e8d2aa;
+  --wood-line: #c6a671;
+  --mod: #26282e;
+  --mod-line: #43464f;
+  --btn-a: #e2302e;
+  --btn-b: #f2c230;
+  --btn-c: #2ea35a;
+  --btn-d: #2f6fd6;
+  --f-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101217; --card: #181b22; --ink: #eceef3; --muted: #9ba2af; --line: #2c313b; --line2: #22262f;
+    --accent: #ff5257; --cab: #e39c55; --pc: #74a1f3; --ctl: #ff5257; --good: #3cbf7b; --warn: #e5b23e;
+    --acr: #a596d6; --wood: #6b5234; --wood-line: #8d6d45; --mod: #0c0d10; --mod-line: #3a3d46;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--f-body); -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+h1, h2, h3, h4 { font-family: var(--f-display); font-weight: 700; letter-spacing: .01em; text-wrap: balance; margin: 0; line-height: 1.1; }
+h2 { font-size: 30px; text-transform: uppercase; }
+h3 { font-size: 19px; text-transform: uppercase; letter-spacing: .03em; }
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code, .mono { font-family: var(--f-mono); font-size: .92em; }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+
+/* masthead */
+.masthead { background: var(--card); }
+.tabs-bar { background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+.mast-in { display: flex; gap: 20px; align-items: flex-end; justify-content: space-between; padding-top: 22px; padding-bottom: 14px; flex-wrap: wrap; }
+.eyebrow { display: flex; align-items: center; gap: 10px; font: 600 13px/1 var(--f-display); text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin-bottom: 8px; }
+.abcd { display: inline-flex; gap: 3px; }
+.abcd i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+.abcd .a { background: var(--btn-a); } .abcd .b { background: var(--btn-b); } .abcd .c { background: var(--btn-c); } .abcd .d { background: var(--btn-d); }
+h1 { font-size: clamp(32px, 4.4vw, 46px); text-transform: uppercase; }
+h1 .rule { display: block; width: 64px; height: 4px; background: var(--accent); margin-top: 10px; }
+.lede { margin: 10px 0 0; max-width: 68ch; color: var(--muted); }
+.mast-r { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.sync { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; white-space: nowrap; }
+.sync::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.sync[data-s="ok"]::before { background: var(--good); }
+.sync[data-s="dirty"]::before { background: var(--warn); }
+.sync[data-s="error"]::before { background: var(--accent); }
+.tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+.tabs a { text-decoration: none; padding: 10px 14px 11px; font: 600 16px/1 var(--f-display); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); border-bottom: 3px solid transparent; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; }
+.tabs a:hover { color: var(--ink); }
+.tabs a[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.tabs .tag { width: 9px; height: 9px; border-radius: 2px; }
+
+main.wrap { padding-top: 26px; padding-bottom: 40px; }
+.view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; }
+.card > h3 { margin-bottom: 12px; }
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.note { font-size: 13px; color: var(--muted); }
+.notice { border-left: 4px solid var(--warn); background: var(--card); padding: 12px 16px; border-radius: 4px; font-size: 14px; display: flex; gap: 10px 16px; align-items: center; flex-wrap: wrap; }
+.notice .grow { flex: 1 1 320px; }
+.notice.err { border-left-color: var(--accent); }
+
+/* tags + chips */
+.tag { display: inline-block; width: 10px; height: 10px; border-radius: 2px; flex: none; }
+.t-cabinet { background: var(--cab); } .t-computer { background: var(--pc); } .t-controls { background: var(--ctl); }
+.chip { display: inline-flex; align-items: center; gap: 5px; font: 600 11px/1 var(--f-body); letter-spacing: .04em; text-transform: uppercase; padding: 4px 7px; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; vertical-align: 2px; }
+.chip.dec { border-style: dashed; }
+.chip.s-decided { background: color-mix(in srgb, var(--good) 14%, transparent); border-color: transparent; color: var(--good); }
+.chip.s-proposed { background: color-mix(in srgb, var(--warn) 16%, transparent); border-color: transparent; color: var(--warn); }
+.chip.s-open { border-color: var(--warn); color: var(--warn); }
+.chip.s-future { color: var(--muted); border-style: dashed; }
+
+/* stats */
+.stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+.stat .k { font: 600 12px/1.2 var(--f-display); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.stat .v { font: 700 34px/1.05 var(--f-display); font-variant-numeric: tabular-nums; margin-top: 6px; }
+.stat .s { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.stat.attn { border-top: 3px solid var(--warn); }
+
+/* progress */
+.bar { display: flex; height: 10px; border-radius: 3px; overflow: hidden; background: var(--line2); }
+.bar span { display: block; height: 100%; }
+.seg-done { background: var(--tc); }
+.seg-doing { background: color-mix(in srgb, var(--tc) 45%, transparent); }
+.seg-wait { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--warn) 55%, transparent) 0 3px, transparent 3px 6px); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+
+/* track cards */
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.tcard { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; display: grid; gap: 12px; align-content: start; border-top: 4px solid var(--tc); }
+.tcard .hd { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.tcard h3 a { text-decoration: none; }
+.tcard h3 a:hover { text-decoration: underline; }
+.tcard .pct { font: 700 28px/1 var(--f-display); font-variant-numeric: tabular-nums; }
+.tcard .meta { font-size: 13px; color: var(--muted); }
+.tcard .lbl { font: 600 12px/1 var(--f-display); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: 6px; }
+.mini { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
+.mini li { display: flex; gap: 8px; align-items: baseline; }
+.mini .dot { flex: none; transform: translateY(1px); }
+.mini .why { color: var(--muted); font-size: 12.5px; }
+
+/* attention */
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.alist { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.alist li { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line2); }
+.alist li:first-child { border-top: 0; }
+.alist .t { font-weight: 500; }
+.alist .d { display: block; font-size: 12.5px; color: var(--muted); font-weight: 400; }
+.alist .go { font-size: 13px; color: var(--muted); text-decoration: none; white-space: nowrap; }
+.alist .go:hover { color: var(--ink); text-decoration: underline; }
+.count { font: 700 22px/1 var(--f-display); font-variant-numeric: tabular-nums; color: var(--warn); min-width: 26px; text-align: right; }
+
+/* figures */
+figure { margin: 0; }
+figure .canvas { overflow-x: auto; }
+figure svg { display: block; width: 100%; height: auto; }
+.legend svg { display: inline-block; width: 12px; height: 12px; }
+figcaption { font-size: 13.5px; color: var(--muted); margin-top: 10px; max-width: 80ch; }
+.dg { color: var(--muted); min-width: 760px; }
+.dg .node rect { fill: var(--card); stroke: var(--line); stroke-width: 1.2; }
+.dg .node.later rect { stroke-dasharray: 5 4; stroke: var(--muted); }
+.dg .node .ttl { fill: var(--ink); font: 600 13px var(--f-body); }
+.dg .node .sub { fill: var(--muted); font: 11px var(--f-mono); }
+.dg .node .st { font: 600 10.5px var(--f-body); fill: var(--muted); }
+.dg .edge { stroke: currentColor; stroke-width: 1.4; fill: none; }
+.dg .edge.later { stroke-dasharray: 5 4; }
+.dg .elbl { fill: var(--muted); font: 10.5px var(--f-mono); }
+.dg .band rect { fill: var(--line2); stroke: none; }
+.dg .band text { fill: var(--muted); font: 12px var(--f-body); }
+.sd-none { fill: transparent; stroke: var(--muted); stroke-width: 1.4; }
+.sd-ordered { fill: var(--warn); }
+.sd-onhand { fill: var(--good); }
+.sd-installed { fill: var(--good); stroke: var(--good); stroke-width: 3; stroke-opacity: .35; }
+.sd-check { fill: transparent; stroke: var(--warn); stroke-width: 1.6; stroke-dasharray: 2 1.6; }
+
+/* track view */
+.thead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 24px; align-items: end; }
+.thead h2 { display: flex; align-items: center; gap: 12px; }
+.thead h2 .tag { width: 16px; height: 16px; border-radius: 3px; }
+.thead .figs { display: flex; gap: 22px; flex-wrap: wrap; }
+.thead .fig .k { font: 600 12px/1 var(--f-display); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.thead .fig .v { font: 700 26px/1.1 var(--f-display); font-variant-numeric: tabular-nums; }
+.tbody { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.phase { display: grid; gap: 0; }
+.phase + .phase { margin-top: 20px; }
+.phase-h { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 2px solid var(--ink); padding-bottom: 6px; margin-bottom: 2px; }
+.phase-h .c { font: 600 14px/1 var(--f-mono); color: var(--muted); }
+.tasks { list-style: none; margin: 0; padding: 0; }
+.task { display: grid; grid-template-columns: 118px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 11px 0; border-bottom: 1px solid var(--line2); }
+.task[data-st="done"] .ttl { color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent); }
+.task .ttl { font-weight: 500; }
+.task .ttl .chip { margin-left: 6px; }
+.task .tid { font: 500 11px var(--f-mono); color: var(--muted); margin-left: 6px; }
+.task .det { font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+.task .wait { font-size: 12.5px; color: var(--warn); margin-top: 4px; }
+.task .wait a { color: inherit; }
+.stb { display: inline-flex; align-items: center; gap: 7px; width: 118px; padding: 5px 9px; border-radius: 5px; border: 1px solid var(--line); background: var(--card); font-size: 12.5px; font-weight: 500; cursor: pointer; text-align: left; }
+.stb:hover:not(:disabled) { border-color: var(--ink); }
+.stb:disabled { cursor: default; color: inherit; opacity: 1; }
+.dot { width: 11px; height: 11px; border-radius: 50%; border: 1.6px solid var(--muted); flex: none; display: inline-block; }
+.stb[data-st="doing"] { border-color: var(--ink); }
+.dot.doing, .stb[data-st="doing"] .dot { border-color: var(--ink); background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); }
+.stb[data-st="done"] { background: color-mix(in srgb, var(--good) 14%, var(--card)); border-color: transparent; color: var(--good); }
+.dot.done, .stb[data-st="done"] .dot { border-color: var(--good); background: var(--good); }
+.stb[data-st="wait"] { color: var(--warn); border-style: dashed; border-color: var(--warn); }
+.dot.wait, .stb[data-st="wait"] .dot { border-style: dotted; border-color: var(--warn); }
+.del { border: 0; background: none; font-size: 12.5px; color: var(--muted); cursor: pointer; padding: 4px 6px; border-radius: 4px; }
+.del:hover { color: var(--accent); }
+.del.armed { color: var(--card); background: var(--accent); }
+.addf { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 8px; margin-top: 18px; }
+.addf select, .addf input, .ftr select, .ftr input, td input, td select, .dsel {
+  border: 1px solid var(--line); background: var(--card); border-radius: 5px; padding: 7px 9px; min-width: 0;
+}
+.btn { border: 1px solid var(--ink); background: var(--ink); color: var(--card); border-radius: 5px; padding: 7px 14px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; font-size: 14px; }
+.btn:hover { background: var(--accent); border-color: var(--accent); }
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn.ghost:hover { color: var(--card); }
+.btn.sm { padding: 5px 11px; font-size: 13px; }
+.btn[aria-pressed="true"] { background: var(--warn); border-color: var(--warn); color: var(--card); }
+.aside { display: grid; gap: 14px; }
+.dlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.dlist li { display: grid; gap: 3px; }
+.dlist .top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.dlist .topic { font: 600 12px/1.2 var(--f-display); text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }
+.dlist .choice { font-weight: 500; }
+.dlist .why { font-size: 12.5px; color: var(--muted); }
+
+/* parts */
+.charts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.chart svg { display: block; width: 100%; height: auto; }
+.chart .lab { fill: var(--ink); font: 600 13px var(--f-body); }
+.chart .val { fill: var(--muted); font: 12px var(--f-mono); }
+.chart .grid { stroke: var(--line2); }
+.chart .inl { fill: var(--card); font: 600 11px var(--f-mono); }
+.ftr { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.ftr label { font-size: 12.5px; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; }
+.ftr .sum { margin-left: auto; font-size: 13.5px; }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+table { border-collapse: collapse; width: 100%; min-width: 860px; font-size: 13.5px; }
+th { text-align: left; font: 600 12px/1.2 var(--f-display); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 10px 10px; border-bottom: 1px solid var(--line); background: var(--card); position: sticky; top: 0; }
+td { padding: 8px 10px; border-bottom: 1px solid var(--line2); vertical-align: top; }
+tr.grp td { background: var(--bg); font: 700 15px/1.2 var(--f-display); text-transform: uppercase; letter-spacing: .06em; padding-top: 12px; }
+tr.grp .gsum { float: right; font: 500 13px var(--f-mono); text-transform: none; letter-spacing: 0; color: var(--muted); }
+td.item .n { font-weight: 600; }
+td.item .n .rid { font: 500 11px var(--f-mono); color: var(--muted); margin-left: 6px; }
+td.item .sp { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+td.item .nt { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+td.item .dm, .ptable .dm { font-family: var(--f-mono); font-size: 11.5px; color: var(--ink); opacity: .85; margin-top: 4px; }
+td.item .dm::before { content: "Design: "; color: var(--accent); font-weight: 500; }
+.ptable { min-width: 760px; }
+.ptable td { font-size: 13px; }
+.ptable .warn { color: var(--accent); font-weight: 600; }
+.otable { min-width: 720px; }
+.otable tr.tot td { border-bottom: 0; background: var(--bg); }
+.otable .tv { font-size: 16px; font-weight: 700; }
+.subh { font: 700 14px var(--f-display); text-transform: uppercase; letter-spacing: .06em; margin: 18px 0 0; display: flex; gap: 10px; align-items: center; }
+.ktable { min-width: 820px; }
+.ktable td.item { width: 34%; } .ktable td { width: 22%; }
+.ktable td.item .n .chip { margin-left: 8px; }
+.ktable tr[data-stage="modeled"] td.item .n { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
+.chip.c-open { color: var(--good); border-color: var(--good); }
+.chip.c-comm { color: var(--pc); border-color: var(--pc); }
+.chip.c-draw { color: var(--warn); border-color: var(--warn); }
+.chip.c-build { color: var(--ctl); border-color: var(--ctl); }
+.ktable .nt { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+select.kst[data-v="ordered"], .chip.k-ordered { border-color: var(--warn); color: var(--warn); }
+select.kst[data-v="inhand"], .chip.k-inhand { border-color: var(--good); color: var(--good); }
+select.kst[data-v="modeled"], .chip.k-modeled { border-color: var(--good); background: color-mix(in srgb, var(--good) 15%, var(--card)); color: var(--good); }
+.kitsum { display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: flex-start; }
+.kitsum .stat .v { font: 700 22px/1.1 var(--f-display); }
+.kitsum .stat .l, .kitsum .vend .l { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.kitsum .vend { margin-left: auto; min-width: 220px; }
+.kitsum .vend ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; font-size: 13.5px; }
+.kitsum .vend li { display: flex; justify-content: space-between; gap: 16px; }
+td.r, th.r { text-align: right; }
+td input.q { width: 56px; text-align: right; }
+td input.u { width: 84px; text-align: right; }
+td select { padding: 5px 6px; }
+td .src { font-size: 12.5px; }
+tr[data-status="Optional"] td.item .n, tr[data-status="Future"] td.item .n { color: var(--muted); }
+.bst { font-size: 12px; }
+.bst[data-v="Check"] { border-color: var(--warn); color: var(--warn); }
+.bst[data-v="Have"] { color: var(--good); }
+
+/* design */
+.spec { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.spec .card { border-top: 4px solid var(--tc); }
+.dsel { padding: 3px 5px; font-size: 12px; }
+.cp .panel { fill: color-mix(in srgb, var(--acr) 16%, var(--card)); stroke: color-mix(in srgb, var(--acr) 75%, var(--ink)); stroke-width: 2; }
+.cp .ink { fill: var(--ink); font: 600 12px var(--f-display); letter-spacing: .08em; }
+.cp .tiny { fill: var(--muted); font: 600 10px var(--f-display); letter-spacing: .08em; }
+.cp .bY { fill: #f2c230; fill-opacity: .78; } .cp .bR { fill: #e2302e; fill-opacity: .72; } .cp .bS { fill: #3d4048; fill-opacity: .62; }
+.cp .rim { fill: none; stroke: #000; stroke-opacity: .3; stroke-width: 2; }
+.cp .ball { fill: #ffffff; fill-opacity: .5; stroke: color-mix(in srgb, var(--acr) 60%, var(--ink)); stroke-width: 1.5; }
+.cp .gate { fill: none; stroke: color-mix(in srgb, var(--acr) 50%, var(--muted)); stroke-width: 2; }
+.cp .plate { fill: color-mix(in srgb, var(--acr) 8%, var(--card)); stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 6 4; }
+.cp .dim { stroke: var(--muted); stroke-width: 1.2; fill: none; }
+.cp .dimt { fill: var(--muted); font: 12px var(--f-mono); }
+.io .apron { fill: var(--wood); stroke: var(--wood-line); stroke-width: 1.5; }
+.io .apl { fill: color-mix(in srgb, var(--ink) 70%, var(--wood)); font: 600 12px var(--f-display); letter-spacing: .1em; }
+.io .plate { fill: color-mix(in srgb, var(--acr) 18%, var(--card)); stroke: color-mix(in srgb, var(--acr) 70%, var(--ink)); stroke-width: 1.5; }
+.io .ins { fill: var(--card); stroke: var(--muted); stroke-width: 1.2; }
+.io .mod { fill: var(--mod); stroke: var(--mod-line); stroke-width: 1.5; }
+.io .blank { fill: color-mix(in srgb, var(--mod) 25%, var(--card)); stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.io .pl { fill: var(--accent); font: 700 15px var(--f-display); }
+.io .sp { fill: var(--muted); font: 600 11px var(--f-display); letter-spacing: .1em; }
+.io .gc { fill: #08090b; stroke: #6a6e78; stroke-width: 1.5; }
+.io .gcin { fill: #2a2c33; }
+.io .usb { fill: #08090b; stroke: #8d919b; stroke-width: 1.5; }
+.io .tongue { fill: #cdd0d7; }
+.io .w { fill: var(--muted); font: 11px var(--f-mono); }
+.io .wh { fill: var(--ink); font: 600 12px var(--f-body); }
+.io .lead { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 3; fill: none; }
+.notes { margin: 12px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; max-width: 90ch; }
+
+footer { border-top: 1px solid var(--line); padding: 18px 0 40px; font-size: 13px; color: var(--muted); }
+footer .wrap { display: flex; gap: 8px 18px; flex-wrap: wrap; align-items: baseline; }
+footer a { color: var(--muted); }
+footer a:hover { color: var(--ink); }
+
+@media (max-width: 980px) {
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid3, .spec { grid-template-columns: minmax(0, 1fr); }
+  .tbody, .two, .charts { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .wrap { padding: 0 16px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .task { grid-template-columns: minmax(0, 1fr) auto; }
+  .task .stb { grid-column: 1 / -1; }
+  .addf { grid-template-columns: minmax(0, 1fr); }
+  .thead { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bar span { transition: width .25s ease; }
+}
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap mast-in">
+    <div>
+      <div class="eyebrow"><span class="abcd" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i></span>Build tracker</div>
+      <h1 id="title">Countertop Arcade Build<span class="rule"></span></h1>
+      <p class="lede" id="summary"></p>
+    </div>
+    <div class="mast-r">
+      <div class="sync" id="sync" role="status" data-s="load">Loading data</div>
+      <button class="btn ghost sm" id="edit-toggle" type="button" aria-pressed="false">Edit</button>
+    </div>
+  </div>
+</header>
+<div class="tabs-bar"><nav class="tabs wrap" id="tabs" role="tablist" aria-label="Sections"></nav></div>
+<main class="wrap" id="app"></main>
+<footer><div class="wrap" id="foot"></div></footer>
+
+<script>
+(function () {
+  "use strict";
+
+  // ------------------------------------------------------------------ constants
+  var DATA_URL = "data/tracker.json";
+  var DRAFT_KEY = "arcade-tracker-draft:" + location.pathname;
+  var EDIT_KEY = "arcade-tracker-edit:" + location.pathname;
+  var TRACKS = [
+    { id: "cabinet", name: "Cabinet", hash: "cabinet", color: "var(--cab)", prefix: "c",
+      phases: ["Critical dims", "Mockup", "Final CAD", "CAD freeze", "CNC files", "Makerspace cut", "Assemble", "Finish"],
+      blurb: "Critical dimensions, cardboard mockup, final CAD, CNC files and the makerspace cut, then assembly." },
+    { id: "computer", name: "Computer", hash: "computer", color: "var(--pc)", prefix: "p",
+      phases: ["Inventory", "Bench build", "Software", "Integrate"],
+      blurb: "The old GTX 1080 build, monitor, audio and software." },
+    { id: "controls", name: "Controllers", hash: "controllers", color: "var(--ctl)", prefix: "k",
+      phases: ["Design", "Front I/O", "Order", "Build", "Test"],
+      blurb: "Clear acrylic control panel, encoders, and the front GameCube + USB ports." }
+  ];
+  var VIEWS = [
+    { id: "overview", label: "Overview" },
+    { id: "cabinet", label: "Cabinet", track: "cabinet" },
+    { id: "computer", label: "Computer", track: "computer" },
+    { id: "controllers", label: "Controllers", track: "controls" },
+    { id: "parts", label: "Parts & BOM" },
+    { id: "design", label: "Design" }
+  ];
+  var ST_LABEL = { todo: "To do", doing: "In progress", done: "Done", wait: "Waiting" };
+  var ST_NEXT = { todo: "doing", doing: "done", done: "todo" };
+  var STAGES = [["none", "Not ordered"], ["ordered", "Ordered"], ["onhand", "On hand"], ["installed", "Installed"]];
+  var STAGE_RANK = { none: 0, ordered: 1, onhand: 2, installed: 3 };
+  var BSTATUS = ["Buy", "Have", "Check", "Optional", "Future"];
+  var KSTAGE_BUY = [["plan", "Not ordered"], ["ordered", "Ordered"], ["inhand", "In hand"], ["modeled", "Modeled"]];
+  var KSTAGE_DATA = [["plan", "To model"], ["modeled", "Modeled"]];
+  var KSTAGE_TO_BOM = { ordered: "ordered", inhand: "onhand", modeled: "onhand" };
+  var CAD_CLASS = { "Open hardware": "c-open", "Community model": "c-comm", "Maker drawing": "c-draw", "Spec only": "c-spec", "Simple shape": "c-spec", "Not needed": "c-spec" };
+  var DSTATE = [["decided", "Decided"], ["proposed", "Proposed"], ["open", "Open"], ["future", "Later"]];
+  var GROUP_ORDER = ["Cabinet", "Computer", "Control panel", "Front I/O"];
+  var COLLS = ["tasks", "bom", "decisions", "staging"];
+
+  // ------------------------------------------------------------------ state
+  var S = {
+    meta: {}, tasks: [], bom: [], decisions: [], staging: [],
+    loaded: false, loadErr: "", baseHash: "", baseText: "",
+    edit: false, dirty: 0, staleDraft: null, storageErr: false,
+    view: "overview",
+    f: { track: "all", status: "all", q: "" },
+    armed: null, pending: false
+  };
+
+  // ------------------------------------------------------------------ helpers
+  function h(tag, attrs) {
+    var el = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v == null || v === false) return;
+      if (k === "class") el.className = v;
+      else if (k === "text") el.textContent = v;
+      else if (k === "style") el.setAttribute("style", v);
+      else if (k.slice(0, 2) === "on") el.addEventListener(k.slice(2), v);
+      else if (k === "value") el.value = v;
+      else el.setAttribute(k, v === true ? "" : v);
+    });
+    for (var i = 2; i < arguments.length; i++) add(el, arguments[i]);
+    return el;
+  }
+  function add(el, kid) {
+    if (kid == null || kid === false) return;
+    if (Array.isArray(kid)) { kid.forEach(function (k) { add(el, k); }); return; }
+    el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  }
+  var NS = "http://www.w3.org/2000/svg";
+  function s(tag, attrs, text) {
+    var el = document.createElementNS(NS, tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) { if (attrs[k] != null) el.setAttribute(k, attrs[k]); });
+    if (text != null) el.textContent = text;
+    return el;
+  }
+  function money(n, dec) {
+    return "$" + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: dec ? 2 : 0, maximumFractionDigits: dec ? 2 : 0 });
+  }
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function niceDate(iso) {
+    if (!iso) return "";
+    var p = iso.split("-").map(Number);
+    if (p.length < 3) return iso;
+    return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  }
+  function fnv(str) {
+    var x = 0x811c9dc5;
+    for (var i = 0; i < str.length; i++) { x ^= str.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; }
+    return x.toString(16);
+  }
+  function hostOf(url) { return url.replace(/^https:\/\/(www\.|shop\.)?/, "").split("/")[0]; }
+  function track(id) { for (var i = 0; i < TRACKS.length; i++) if (TRACKS[i].id === id) return TRACKS[i]; return TRACKS[0]; }
+  function viewOfTrack(id) { return track(id).hash; }
+  function ext(r) { return typeof r.unit === "number" && typeof r.qty === "number" ? r.qty * r.unit : 0; }
+  function byOrder(a, b) { return (a.order == null ? 1e9 : a.order) - (b.order == null ? 1e9 : b.order); }
+  function find(coll, id) { var L = S[coll]; for (var i = 0; i < L.length; i++) if (L[i].id === id) return L[i]; return null; }
+  function taskById(id) { return find("tasks", id); }
+  function bomById(id) { return find("bom", id); }
+  function waitingOn(t) {
+    if (t.status === "done") return [];
+    return (t.needs || []).map(taskById).filter(function (x) { return x && x.status !== "done"; });
+  }
+  function dispStatus(t) { return t.status === "done" ? "done" : t.status === "doing" ? "doing" : (waitingOn(t).length ? "wait" : "todo"); }
+  function tasksOf(tid) { return S.tasks.filter(function (t) { return t.track === tid; }); }
+  function counts(list) {
+    var c = { total: list.length, done: 0, doing: 0, wait: 0, todo: 0 };
+    list.forEach(function (t) { c[dispStatus(t)]++; });
+    return c;
+  }
+  function dependents() {
+    var m = {};
+    S.tasks.forEach(function (t) { (t.needs || []).forEach(function (n) { (m[n] = m[n] || []).push(t); }); });
+    return m;
+  }
+  function unblocks(t, dep) {
+    var seen = {}, stack = [t.id], n = 0;
+    while (stack.length) {
+      var id = stack.pop();
+      (dep[id] || []).forEach(function (d) {
+        if (!seen[d.id] && d.status !== "done") { seen[d.id] = 1; n++; stack.push(d.id); }
+      });
+    }
+    return n;
+  }
+  function bomOf(tid) { return S.bom.filter(function (r) { return r.track === tid; }); }
+  function bomTotals(rows) {
+    var o = { Buy: 0, Optional: 0, Future: 0, ordered: 0, check: 0 };
+    rows.forEach(function (r) {
+      var e = ext(r);
+      if (o[r.status] != null) o[r.status] += e;
+      if (r.status === "Buy" && STAGE_RANK[r.stage] >= 1) o.ordered += e;
+      if (r.status === "Check") o.check++;
+    });
+    return o;
+  }
+  function go(view) { if (location.hash !== "#" + view) location.hash = view; else { S.view = view; render(); } }
+  function canEdit() { return S.loaded && S.edit; }
+
+  // ------------------------------------------------------------------ repo links (GitHub Pages)
+  function repoInfo() {
+    var repo = S.meta.repo || "";
+    var branch = S.meta.branch || "main";
+    if (!repo) {
+      var hm = location.hostname.match(/^([^.]+)\.github\.io$/i);
+      var seg = location.pathname.split("/").filter(Boolean)[0];
+      if (hm && seg && !/\.html?$/i.test(seg)) repo = hm[1] + "/" + seg;
+    }
+    if (!repo) return null;
+    var base = "https://github.com/" + repo;
+    return {
+      repo: repo, base: base,
+      view: base + "/blob/" + branch + "/docs/data/tracker.json",
+      edit: base + "/edit/" + branch + "/docs/data/tracker.json",
+      upload: base + "/upload/" + branch + "/docs/data"
+    };
+  }
+
+  // ------------------------------------------------------------------ local edits
+  function exportObj() {
+    var meta = Object.assign({}, S.meta);
+    var o = { meta: meta };
+    COLLS.forEach(function (c) { o[c] = S[c]; });
+    return o;
+  }
+  function collsJson(obj) { return JSON.stringify(COLLS.map(function (c) { return obj[c] || []; })); }
+  function readDraft() {
+    try { var raw = localStorage.getItem(DRAFT_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+  }
+  function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) { /* storage unavailable */ } }
+  function saveDraft() {
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ base: S.baseHash, saved: new Date().toISOString(), count: S.dirty, data: exportObj() }));
+      S.storageErr = false;
+    } catch (e) { S.storageErr = true; }
+  }
+  function touch() { S.dirty++; saveDraft(); render(); }
+  function patch(coll, id, data, quiet) {
+    var r = find(coll, id);
+    if (!r) return;
+    Object.keys(data).forEach(function (k) { r[k] = data[k]; });
+    r.updated = today();
+    if (!quiet) touch();
+  }
+  function removeTask(id) {
+    S.tasks = S.tasks.filter(function (t) { return t.id !== id; });
+    S.tasks.forEach(function (t) { if (t.needs && t.needs.indexOf(id) >= 0) t.needs = t.needs.filter(function (n) { return n !== id; }); });
+    touch();
+  }
+  function nextTaskId(tr) {
+    var max = 0;
+    S.tasks.forEach(function (t) {
+      if (t.id.charAt(0) === tr.prefix) { var n = parseInt(t.id.slice(1), 10); if (n > max) max = n; }
+    });
+    return tr.prefix + String(max + 1).padStart(2, "0");
+  }
+  function useData(d) {
+    S.meta = d.meta || {};
+    COLLS.forEach(function (c) { S[c] = Array.isArray(d[c]) ? d[c] : []; });
+  }
+  function download() {
+    var obj = exportObj();
+    obj.meta.asOf = today();
+    var blob = new Blob([JSON.stringify(obj, null, 2) + "\n"], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "tracker.json";
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+  function discard() {
+    if (!window.confirm("Discard your local changes and go back to the published tracker.json?")) return;
+    clearDraft();
+    S.dirty = 0; S.staleDraft = null;
+    useData(JSON.parse(S.baseText));
+    render();
+  }
+
+  // ------------------------------------------------------------------ render shell
+  function setSync() {
+    var el = document.getElementById("sync");
+    var st, txt;
+    if (S.loadErr) { st = "error"; txt = "Couldn't load data"; }
+    else if (!S.loaded) { st = "load"; txt = "Loading data"; }
+    else if (S.dirty) { st = "dirty"; txt = S.dirty + " local change" + (S.dirty === 1 ? "" : "s"); }
+    else { st = "ok"; txt = "Data as of " + niceDate(S.meta.asOf); }
+    el.dataset.s = st; el.textContent = txt;
+    var b = document.getElementById("edit-toggle");
+    b.setAttribute("aria-pressed", String(S.edit));
+    b.textContent = S.edit ? "Done editing" : "Edit";
+    b.disabled = !S.loaded;
+  }
+  function renderTabs() {
+    var nav = document.getElementById("tabs");
+    nav.textContent = "";
+    VIEWS.forEach(function (v) {
+      nav.append(h("a", { href: "#" + v.id, role: "tab", "aria-selected": String(S.view === v.id), id: "tab-" + v.id },
+        v.track ? h("span", { class: "tag t-" + v.track, "aria-hidden": "true" }) : null, v.label));
+    });
+  }
+  function renderFoot() {
+    var f = document.getElementById("foot");
+    f.textContent = "";
+    var ri = repoInfo();
+    f.append(h("span", null, "Data: ", h("code", null, "docs/data/tracker.json"), S.meta.asOf ? " · as of " + niceDate(S.meta.asOf) : ""));
+    if (ri) {
+      f.append(h("a", { href: ri.base }, "Repository"), h("a", { href: ri.view }, "View data on GitHub"), h("a", { href: ri.edit }, "Edit data on GitHub"));
+    }
+    f.append(h("span", null, "Edit mode keeps changes in this browser until you download the file and commit it."));
+  }
+  function render() {
+    var ae = document.activeElement;
+    if (ae && ae.closest && ae.closest("#app") && ae.tagName === "INPUT" && ae.type !== "checkbox") { S.pending = true; return; }
+    S.pending = false;
+    document.getElementById("summary").textContent = S.meta.summary || "";
+    if (S.meta.project) document.getElementById("title").firstChild.nodeValue = S.meta.project;
+    renderTabs(); setSync(); renderFoot();
+    var app = document.getElementById("app");
+    var scrollY = window.scrollY;
+    app.textContent = "";
+    var v = S.view, node;
+    if (v === "overview") node = vOverview();
+    else if (v === "parts") node = vParts();
+    else if (v === "design") node = vDesign();
+    else {
+      var vv = VIEWS.filter(function (x) { return x.id === v; })[0];
+      node = vTrack(vv ? vv.track : "cabinet");
+    }
+    app.append(node);
+    window.scrollTo(0, scrollY);
+  }
+  document.addEventListener("focusout", function () { setTimeout(function () { if (S.pending) render(); }, 0); });
+  document.getElementById("edit-toggle").addEventListener("click", function () {
+    S.edit = !S.edit;
+    try { localStorage.setItem(EDIT_KEY, S.edit ? "1" : "0"); } catch (e) { /* storage unavailable */ }
+    render();
+  });
+
+  function dataNote() {
+    if (S.loadErr) {
+      return h("div", { class: "notice err" }, h("span", { class: "grow" },
+        "Couldn't load ", h("code", null, DATA_URL), " (" + S.loadErr + "). ",
+        location.protocol === "file:" ? ["Browsers block that when the page is opened straight from disk. Serve the folder instead: run ", h("code", null, "python -m http.server"), " inside ", h("code", null, "docs/"), " and open http://localhost:8000."] : "Check that the file exists in docs/data/ and is valid JSON."));
+    }
+    if (!S.loaded) return null;
+    var out = [];
+    var ri = repoInfo();
+    if (S.staleDraft) {
+      out.push(h("div", { class: "notice" },
+        h("span", { class: "grow" }, "This browser has a local draft from " + new Date(S.staleDraft.saved).toLocaleString() + " that was made against an older tracker.json. The published file is shown."),
+        h("button", { class: "btn sm", type: "button", onclick: function () {
+          useData(S.staleDraft.data); S.dirty = S.staleDraft.count || 1; S.staleDraft = null; S.baseHash = fnv(S.baseText); saveDraft(); render();
+        } }, "Load my draft"),
+        h("button", { class: "btn ghost sm", type: "button", onclick: function () { clearDraft(); S.staleDraft = null; render(); } }, "Discard draft")));
+    }
+    if (S.dirty) {
+      out.push(h("div", { class: "notice" },
+        h("span", { class: "grow" }, h("b", null, S.dirty + " local change" + (S.dirty === 1 ? "" : "s") + ". "),
+          S.storageErr ? "This browser isn't keeping them, so download before you leave. " : "Saved in this browser only. ",
+          "To publish, download tracker.json and replace ", h("code", null, "docs/data/tracker.json"), " in the repo",
+          ri ? [" (", h("a", { href: ri.upload, target: "_blank", rel: "noopener" }, "upload on GitHub"), ")"] : "", "."),
+        h("button", { class: "btn sm", type: "button", onclick: download }, "Download tracker.json"),
+        h("button", { class: "btn ghost sm", type: "button", onclick: discard }, "Discard")));
+    }
+    if (!S.tasks.length && !S.bom.length) out.push(h("div", { class: "notice" }, "tracker.json loaded but has no tasks or parts."));
+    return out.length ? out : null;
+  }
+
+  // ------------------------------------------------------------------ overview
+  function vOverview() {
+    var all = counts(S.tasks);
+    var bt = bomTotals(S.bom);
+    var openD = S.decisions.filter(function (d) { return d.state === "open" || d.state === "proposed"; });
+    var pct = all.total ? Math.round(all.done / all.total * 100) : 0;
+    var loading = !S.loaded;
+
+    var stats = h("div", { class: "stats" },
+      stat("Tasks done", loading ? "–" : pct + "%", all.done + " of " + all.total + " · " + all.doing + " in progress"),
+      stat("Parts to buy", loading ? "–" : money(bt.Buy), money(bt.ordered) + " ordered so far"),
+      stat("Optional extras", loading ? "–" : money(bt.Optional), "not in the buy total"),
+      stat("Decisions pending", loading ? "–" : String(openD.length), openD.filter(function (d) { return d.state === "proposed"; }).length + " proposed, need an OK", openD.length > 0),
+      stat("Tasks waiting", loading ? "–" : String(all.wait), "on an unfinished task first")
+    );
+
+    var cards = h("div", { class: "grid3" }, TRACKS.map(trackCard));
+
+    var dep = dependents();
+    var blockers = S.tasks.filter(function (t) { return t.status !== "done"; })
+      .map(function (t) { return { t: t, n: unblocks(t, dep) }; })
+      .filter(function (x) { return x.n > 0; })
+      .sort(function (a, b) { return b.n - a.n || byOrder(a.t, b.t); }).slice(0, 6);
+
+    var checks = S.bom.filter(function (r) { return r.status === "Check"; });
+
+    var attn = h("div", { class: "two" },
+      h("section", { class: "card", id: "blocking" },
+        h("div", { class: "sec-head" }, h("h3", null, "Blocking the most work"), h("span", { class: "note" }, "Unfinished tasks waiting on each")),
+        blockers.length ? h("ul", { class: "alist" }, blockers.map(function (x) {
+          return h("li", null,
+            h("span", { class: "count num" }, String(x.n)),
+            h("span", { class: "t" }, h("span", { class: "tag t-" + x.t.track, style: "margin-right:7px" }), x.t.title,
+              h("span", { class: "d" }, track(x.t.track).name + " · " + x.t.phase + " · " + ST_LABEL[dispStatus(x.t)])),
+            h("a", { class: "go", href: "#" + viewOfTrack(x.t.track) }, "Open"));
+        })) : h("p", { class: "note" }, loading ? "Loading." : "Nothing is blocking other tasks.")),
+      h("section", { class: "card", id: "pending" },
+        h("div", { class: "sec-head" }, h("h3", null, "Needs a decision or a check")),
+        h("ul", { class: "alist" },
+          openD.sort(byOrder).map(function (d) {
+            return h("li", null,
+              h("span", { class: "chip s-" + d.state }, d.state === "proposed" ? "Proposed" : "Open"),
+              h("span", { class: "t" }, d.topic, h("span", { class: "d" }, track(d.track).name + " · " + d.choice)),
+              h("a", { class: "go", href: "#design" }, "Design"));
+          }),
+          checks.length ? h("li", null,
+            h("span", { class: "chip s-open" }, "Check"),
+            h("span", { class: "t" }, checks.length + " parts to confirm before ordering",
+              h("span", { class: "d" }, checks.map(function (r) { return r.item; }).join(", "))),
+            h("a", { class: "go", href: "#parts", onclick: function (e) { e.preventDefault(); S.f.status = "Check"; S.f.track = "all"; go("parts"); } }, "Parts")) : null
+        ))
+    );
+
+    return h("div", { class: "view" }, dataNote(), stats, cards, attn, systemFigure());
+  }
+  function stat(k, v, sub, attn) {
+    return h("div", { class: "stat" + (attn ? " attn" : "") }, h("div", { class: "k" }, k), h("div", { class: "v" }, v), h("div", { class: "s" }, sub));
+  }
+  function progressBar(c, color) {
+    var tot = c.total || 1;
+    return h("div", { class: "bar", style: "--tc:" + color, role: "img",
+      "aria-label": c.done + " done, " + c.doing + " in progress, " + c.wait + " waiting, " + c.todo + " to do" },
+      h("span", { class: "seg-done", style: "width:" + (c.done / tot * 100) + "%" }),
+      h("span", { class: "seg-doing", style: "width:" + (c.doing / tot * 100) + "%" }),
+      h("span", { class: "seg-wait", style: "width:" + (c.wait / tot * 100) + "%" }));
+  }
+  function trackCard(tr) {
+    var list = tasksOf(tr.id).sort(byOrder);
+    var c = counts(list);
+    var bt = bomTotals(bomOf(tr.id));
+    var next = list.filter(function (t) { var d = dispStatus(t); return d === "doing" || d === "todo"; })
+      .sort(function (a, b) { return (a.status === "doing" ? 0 : 1) - (b.status === "doing" ? 0 : 1) || byOrder(a, b); }).slice(0, 3);
+    var waits = list.filter(function (t) { return dispStatus(t) === "wait"; }).slice(0, 2);
+    return h("article", { class: "tcard", style: "--tc:" + tr.color, id: "card-" + tr.id },
+      h("div", { class: "hd" }, h("h3", null, h("a", { href: "#" + tr.hash }, tr.name)), h("span", { class: "pct num" }, (c.total ? Math.round(c.done / c.total * 100) : 0) + "%")),
+      h("div", null, progressBar(c, tr.color),
+        h("div", { class: "meta", style: "margin-top:6px" }, c.done + " of " + c.total + " done · " + c.doing + " in progress · " + c.wait + " waiting")),
+      h("div", { class: "meta" }, money(bt.Buy) + " to buy · " + money(bt.ordered) + " ordered" + (bt.check ? " · " + bt.check + " to check" : "")),
+      h("div", null, h("div", { class: "lbl" }, "Up next"),
+        next.length ? h("ul", { class: "mini" }, next.map(function (t) {
+          return h("li", null, h("span", { class: "dot " + dispStatus(t) }), h("span", null, t.title));
+        })) : h("p", { class: "note" }, "Nothing ready to start.")),
+      waits.length ? h("div", null, h("div", { class: "lbl" }, "Waiting"),
+        h("ul", { class: "mini" }, waits.map(function (t) {
+          return h("li", null, h("span", { class: "dot wait" }),
+            h("span", null, t.title, h("span", { class: "why" }, " · on " + waitingOn(t).map(function (x) { return x.title; }).join("; "))));
+        }))) : null
+    );
+  }
+
+  // ------------------------------------------------------------------ system diagram
+  var NODE_BOM = {
+    p1: ["b01", "b02", "b03", "b04", "b05", "b06"], p2: ["b01", "b02", "b03", "b04", "b05"],
+    tb: ["b07"], gc: ["b21", "b23", "b24", "b25"], usb: ["b22"],
+    pico1: ["b10", "b11"], pico2: ["b10", "b11"], utrak: ["b08"], mf: ["b20"],
+    hub: ["b39"], pc: ["b28", "b29", "b30", "b31", "b32", "b33", "b34", "b35", "b44", "b71"],
+    mon: ["b37", "b38"], amp: ["b40", "b41", "b42", "b75", "b76"]
+  };
+  function nodeStatus(key) {
+    var ids = NODE_BOM[key] || [];
+    var rows = S.bom.filter(function (r) { return ids.indexOf(r.id) >= 0 && (r.status === "Buy" || r.status === "Have" || r.status === "Check"); });
+    if (!rows.length) return null;
+    if (rows.some(function (r) { return r.status === "Check"; })) return { k: "check", t: "Parts to check" };
+    var min = 3;
+    rows.forEach(function (r) { min = Math.min(min, STAGE_RANK[r.stage] || 0); });
+    return { k: STAGES[min][0], t: STAGES[min][1] };
+  }
+  function systemFigure() {
+    var W = 1000, H = 462;
+    var svg = s("svg", { viewBox: "0 0 " + W + " " + H, class: "dg", role: "img",
+      "aria-label": "Signal flow: the two stick panels reach the PC through RP2040 encoder boards and a powered USB hub; the trackball, added later, goes through a U-Trak USB adapter on the hub; the four GameCube ports go through a Mayflash adapter on the hub; the four front USB ports go straight to the motherboard." });
+    var defs = s("defs");
+    var mk = s("marker", { id: "arr", viewBox: "0 0 8 8", refX: "7", refY: "4", markerWidth: "7", markerHeight: "7", orient: "auto-start-reverse" });
+    mk.append(s("path", { d: "M0,0 L8,4 L0,8 z", fill: "currentColor" }));
+    defs.append(mk); svg.append(defs);
+
+    function edge(d, label, lx, ly, later) {
+      svg.append(s("path", { d: d, class: "edge" + (later ? " later" : ""), "marker-end": "url(#arr)" }));
+      if (label) svg.append(s("text", { x: lx, y: ly, class: "elbl", "text-anchor": "middle" }, label));
+    }
+    function node(key, x, y, w, hgt, title, sub, later, extra) {
+      var g = s("g", { class: "node" + (later ? " later" : ""), id: "node-" + key });
+      g.append(s("rect", { x: x, y: y, width: w, height: hgt, rx: 6 }));
+      g.append(s("text", { x: x + 12, y: y + 21, class: "ttl" }, title));
+      if (sub) g.append(s("text", { x: x + 12, y: y + 37, class: "sub" }, sub));
+      (extra || []).forEach(function (line, i) { var ind = /^ {2}/.test(line) ? 10 : 0; g.append(s("text", { x: x + 12 + ind, y: y + 58 + i * 17, class: "sub" }, line.trim())); });
+      var st = later ? { k: "none", t: "Later add-on" } : nodeStatus(key);
+      if (st) {
+        var sy = y + hgt - 11;
+        g.append(s("circle", { cx: x + 17, cy: sy - 3.5, r: 4.2, class: "sd-" + st.k }));
+        g.append(s("text", { x: x + 27, y: sy, class: "st" }, st.t));
+      }
+      svg.append(g);
+    }
+    node("p1", 10, 16, 180, 62, "P1 stick + buttons", "JLF · Seimitsu");
+    node("p2", 10, 92, 180, 62, "P2 stick + buttons", "JLF · Seimitsu");
+    node("tb", 10, 168, 180, 62, "Trackball", "removable center plate", true);
+    node("gc", 10, 244, 180, 62, "4 GameCube ports", "front plate P1-P4");
+    node("usb", 10, 330, 180, 62, "4 USB-A ports", "front plate P1-P4");
+    node("pico1", 262, 16, 164, 62, "Encoder · P1", "GP2040-CE · XInput");
+    node("pico2", 262, 92, 164, 62, "Encoder · P2", "GP2040-CE · XInput");
+    node("utrak", 262, 168, 164, 62, "U-Trak USB adapter", "HID mouse", true);
+    node("mf", 262, 244, 164, 62, "Mayflash W012", "Wii U mode");
+    node("hub", 496, 16, 124, 290, "USB hub", "powered, 10-port", false, ["", "", "", "+ marquee LED", "+ wireless rx"]);
+    node("pc", 664, 16, 148, 376, "PC", "GTX 1080 · Win 11", false, ["", "Dolphin + Slippi", "  reads the GC", "  adapter directly", "", "Steam · Cuphead", "  XInput: max 4"]);
+    node("mon", 852, 40, 138, 66, "Monitor", "27\" 1440p · G-Sync");
+    node("amp", 852, 150, 138, 66, "Amp + speakers", "2.1 board · 2x 4\"");
+
+    edge("M190,47 H260", "wired", 225, 41);
+    edge("M190,123 H260", "wired", 225, 117);
+    edge("M190,199 H260", "cable", 225, 193, true);
+    edge("M190,275 H260", "GC ext.", 225, 269);
+    edge("M426,47 H494", "USB", 460, 41);
+    edge("M426,123 H494", "USB", 460, 117);
+    edge("M426,199 H494", "USB", 460, 193, true);
+    edge("M426,270 H494", "2 leads", 460, 262);
+    edge("M426,281 H494", null, 0, 0);
+    edge("M620,160 H662", "uplink", 641, 154);
+    edge("M190,361 H662", "USB, direct to the motherboard's internal headers", 426, 355);
+    edge("M812,73 H850", "DP", 831, 67);
+    edge("M812,183 H850", "audio", 831, 177);
+    var band = s("g", { class: "band" });
+    band.append(s("rect", { x: 10, y: 410, width: 980, height: 40, rx: 6 }));
+    band.append(s("text", { x: 24, y: 435 }, "Power: IEC inlet (switch + fuse) → internal strip → PC PSU · monitor's 19 V brick · hub PSU. Amp runs off the PC PSU's 12 V."));
+    svg.append(band);
+
+    var leg = h("div", { class: "legend", style: "margin-top:10px" },
+      legendDot("sd-none", "Not ordered"), legendDot("sd-ordered", "Ordered"), legendDot("sd-onhand", "On hand"), legendDot("sd-check", "Parts to check"),
+      h("span", null, h("i", { style: "background:transparent;border:1.4px dashed var(--muted);height:9px" }), "Dashed: later add-on"));
+
+    return h("figure", { class: "card", id: "system" },
+      h("div", { class: "sec-head", style: "margin-bottom:12px" }, h("h3", null, "How it connects"), h("span", { class: "note" }, "Dots show where each block's parts are")),
+      h("div", { class: "canvas" }, svg), leg,
+      h("figcaption", null, "Melee on GameCube pads never touches XInput: Slippi reads the Mayflash directly. Everything else (the sticks through their encoder boards, modern pads on the front USB) shares Windows' four XInput slots, which is why the XInput-slot decision is open."));
+  }
+  function legendDot(cls, label) {
+    var sv = s("svg", { width: "12", height: "12", viewBox: "0 0 12 12", style: "vertical-align:-1px;margin-right:5px;display:inline-block" });
+    sv.append(s("circle", { cx: 6, cy: 6, r: 4.2, class: cls }));
+    return h("span", null, sv, label);
+  }
+
+  // ------------------------------------------------------------------ track view
+  function vTrack(tid) {
+    var tr = track(tid);
+    var list = tasksOf(tid).sort(byOrder);
+    var c = counts(list);
+    var bt = bomTotals(bomOf(tid));
+    var phases = tr.phases.slice();
+    list.forEach(function (t) { if (phases.indexOf(t.phase) < 0) phases.push(t.phase || "Other"); });
+
+    var head = h("section", { class: "card thead", style: "--tc:" + tr.color, id: "head-" + tid },
+      h("div", null,
+        h("h2", null, h("span", { class: "tag t-" + tid }), tr.name),
+        h("p", { class: "note", style: "margin:6px 0 12px" }, tr.blurb),
+        progressBar(c, tr.color),
+        h("div", { class: "legend", style: "margin-top:8px" },
+          h("span", null, h("i", { style: "background:" + tr.color }), c.done + " done"),
+          h("span", null, h("i", { style: "background:color-mix(in srgb," + tr.color + " 45%, transparent)" }), c.doing + " in progress"),
+          h("span", null, h("i", { class: "seg-wait" }), c.wait + " waiting"),
+          h("span", null, h("i", { style: "background:var(--line2)" }), c.todo + " ready to start"))),
+      h("div", { class: "figs" },
+        fig("Tasks", c.done + "/" + c.total),
+        fig("To buy", money(bt.Buy)),
+        fig("Ordered", money(bt.ordered)),
+        fig("To check", String(bt.check))));
+
+    var main = h("section", { class: "card", id: "tasks-" + tid });
+    phases.forEach(function (ph) {
+      var items = list.filter(function (t) { return (t.phase || "Other") === ph; });
+      if (!items.length && tr.phases.indexOf(ph) < 0) return;
+      var pc = counts(items);
+      main.append(h("div", { class: "phase", id: "phase-" + tid + "-" + ph.replace(/[^a-z]/gi, "") },
+        h("div", { class: "phase-h" }, h("h3", null, ph), h("span", { class: "c num" }, pc.done + "/" + pc.total)),
+        items.length ? h("ul", { class: "tasks" }, items.map(taskRow)) : h("p", { class: "note" }, "No tasks in this phase yet.")));
+    });
+    main.append(addForm(tr, phases));
+
+    var decs = S.decisions.filter(function (d) { return d.track === tid; }).sort(byOrder);
+    var checks = bomOf(tid).filter(function (r) { return r.status === "Check"; });
+    var aside = h("div", { class: "aside" },
+      h("section", { class: "card", id: "decisions-" + tid },
+        h("div", { class: "sec-head", style: "margin-bottom:12px" }, h("h3", null, "Design state"), h("a", { class: "note", href: "#design" }, "All decisions")),
+        decList(decs, false)),
+      h("section", { class: "card", id: "parts-" + tid },
+        h("div", { class: "sec-head", style: "margin-bottom:12px" }, h("h3", null, "Parts"),
+          h("a", { class: "note", href: "#parts", onclick: function (e) { e.preventDefault(); S.f.track = tid; S.f.status = "all"; go("parts"); } }, "Open in BOM")),
+        procBar(bomOf(tid)),
+        checks.length ? h("div", { style: "margin-top:12px" }, h("div", { class: "note", style: "margin-bottom:4px" }, "Confirm before ordering"),
+          h("ul", { class: "mini" }, checks.map(function (r) { return h("li", null, h("span", { class: "dot wait" }), h("span", null, r.item, h("span", { class: "why" }, " · " + (r.notes || r.spec)))); }))) : null));
+
+    return h("div", { class: "view" }, dataNote(), head, h("div", { class: "tbody" }, main, aside));
+  }
+  function fig(k, v) { return h("div", { class: "fig" }, h("div", { class: "k" }, k), h("div", { class: "v" }, v)); }
+  function taskRow(t) {
+    var ds = dispStatus(t);
+    var w = waitingOn(t);
+    var next = ST_NEXT[t.status] || "doing";
+    var ed = canEdit();
+    var btn = h("button", { class: "stb", "data-st": ds, type: "button", disabled: !ed,
+      "aria-label": t.title + ": " + ST_LABEL[ds] + (ed ? ". Click to mark " + ST_LABEL[next].toLowerCase() : ""),
+      onclick: function () { patch("tasks", t.id, { status: next }); } },
+      h("span", { class: "dot" }), ST_LABEL[ds]);
+    var armed = S.armed === t.id;
+    var del = ed ? h("button", { class: "del" + (armed ? " armed" : ""), type: "button",
+      "aria-label": armed ? "Confirm removing " + t.title : "Remove " + t.title,
+      onclick: function () {
+        if (S.armed === t.id) { S.armed = null; removeTask(t.id); }
+        else { S.armed = t.id; render(); setTimeout(function () { if (S.armed === t.id) { S.armed = null; render(); } }, 4000); }
+      } }, armed ? "Confirm" : "Remove") : h("span");
+    return h("li", { class: "task", "data-st": ds, id: "task-" + t.id },
+      btn,
+      h("div", null,
+        h("div", { class: "ttl" }, t.title,
+          t.kind === "decision" ? h("span", { class: "chip dec" }, "Decision") : null,
+          h("span", { class: "tid" }, t.id)),
+        t.detail ? h("div", { class: "det" }, t.detail) : null,
+        w.length ? h("div", { class: "wait" }, "Waiting on: ", w.map(function (x, i) {
+          return [i ? "; " : "", h("a", { href: "#" + viewOfTrack(x.track) }, x.title + (x.track !== t.track ? " (" + track(x.track).name + ")" : ""))];
+        })) : null),
+      del);
+  }
+  function addForm(tr, phases) {
+    if (!canEdit()) return null;
+    var sel = h("select", { id: "add-phase-" + tr.id, "aria-label": "Phase" }, phases.map(function (p) { return h("option", { value: p }, p); }));
+    var inp = h("input", { id: "add-title-" + tr.id, type: "text", placeholder: "Add a task to " + tr.name, "aria-label": "New task", maxlength: "160" });
+    function submit(e) {
+      e.preventDefault();
+      var title = inp.value.trim();
+      if (!title) { inp.focus(); return; }
+      var maxO = S.tasks.reduce(function (m, t) { return Math.max(m, t.order || 0); }, 0);
+      S.tasks.push({ id: nextTaskId(tr), track: tr.id, phase: sel.value, order: Math.floor(maxO) + 1, title: title, kind: "task", status: "todo", needs: [], detail: "", updated: today() });
+      inp.value = "";
+      inp.blur();
+      touch();
+    }
+    return h("form", { class: "addf", onsubmit: submit }, sel, inp, h("button", { class: "btn", type: "submit" }, "Add task"));
+  }
+  function decList(decs, editable) {
+    if (!decs.length) return h("p", { class: "note" }, S.loaded ? "No decisions recorded." : "Loading.");
+    return h("ul", { class: "dlist" }, decs.map(function (d) {
+      var right;
+      if (editable && canEdit()) {
+        right = h("select", { class: "dsel", id: "dstate-" + d.id, "aria-label": d.topic + " state",
+          onchange: function (e) { patch("decisions", d.id, { state: e.target.value }); } },
+          DSTATE.map(function (o) { var op = h("option", { value: o[0] }, o[1]); if (o[0] === d.state) op.selected = true; return op; }));
+      } else right = h("span", { class: "chip s-" + d.state }, (DSTATE.filter(function (o) { return o[0] === d.state; })[0] || ["", d.state])[1]);
+      return h("li", { id: "dec-" + d.id + (editable ? "" : "-t") },
+        h("div", { class: "top" }, h("span", { class: "topic" }, d.topic), right),
+        h("div", { class: "choice" }, d.choice),
+        d.note ? h("div", { class: "why" }, d.note) : null);
+    }));
+  }
+  function procBar(rows) {
+    var r = rows.filter(function (x) { return x.status === "Buy" || x.status === "Have"; });
+    var c = { none: 0, ordered: 0, onhand: 0, installed: 0 };
+    r.forEach(function (x) { c[x.stage || "none"] = (c[x.stage || "none"] || 0) + 1; });
+    var tot = r.length || 1;
+    return h("div", null,
+      h("div", { class: "bar", role: "img", "aria-label": c.installed + " installed, " + c.onhand + " on hand, " + c.ordered + " ordered, " + c.none + " not ordered" },
+        h("span", { style: "width:" + (c.installed / tot * 100) + "%;background:var(--good)" }),
+        h("span", { style: "width:" + (c.onhand / tot * 100) + "%;background:color-mix(in srgb,var(--good) 50%,transparent)" }),
+        h("span", { style: "width:" + (c.ordered / tot * 100) + "%;background:var(--warn)" })),
+      h("div", { class: "legend", style: "margin-top:8px" },
+        h("span", null, h("i", { style: "background:var(--good)" }), c.installed + " installed"),
+        h("span", null, h("i", { style: "background:color-mix(in srgb,var(--good) 50%,transparent)" }), c.onhand + " on hand"),
+        h("span", null, h("i", { style: "background:var(--warn)" }), c.ordered + " ordered"),
+        h("span", null, h("i", { style: "background:var(--line2)" }), c.none + " not ordered")));
+  }
+
+  // ------------------------------------------------------------------ design staging
+  function kitExt(r) { return (r.qty || 0) * (typeof r.unit === "number" ? r.unit : 0); }
+  function setKitStage(r, v) {
+    patch("staging", r.id, { stage: v }, true);
+    var b = r.counts && r.bom ? bomById(r.bom) : null;
+    var to = KSTAGE_TO_BOM[v];
+    if (b && to && (r.qty || 0) >= (b.qty || 0) && STAGE_RANK[to] > (STAGE_RANK[b.stage || "none"] || 0)) patch("bom", b.id, { stage: to }, true);
+    touch();
+  }
+  function stagingCard(phase) {
+    var ed = canEdit();
+    var FIT = phase === "fit";
+    var all = S.staging.filter(function (r) { return (r.phase || "fit") === phase; }).sort(byOrder);
+    var buy = all.filter(function (r) { return (r.qty || 0) > 0; });
+    var data = all.filter(function (r) { return !(r.qty > 0); });
+    var tot = 0, build = 0, vend = {};
+    buy.forEach(function (r) { var e = kitExt(r); tot += e; if (r.counts) build += e; if ((r.stage === "plan" || !r.stage) && e > 0) vend[r.vendor || "Other"] = (vend[r.vendor || "Other"] || 0) + e; });
+    var modeled = all.filter(function (r) { return r.stage === "modeled"; }).length;
+    var toOrder = buy.filter(function (r) { return !r.stage || r.stage === "plan"; }).length;
+    var est = buy.some(function (r) { return r.basis === "Est." && kitExt(r) > 0; });
+
+    function cadCell(r) {
+      return h("td", null,
+        h("span", { class: "chip " + (CAD_CLASS[r.cad] || "c-spec") }, r.cad || "Unknown"),
+        r.cadNote ? h("div", { class: "nt" }, r.cadNote) : null,
+        r.cadUrl ? h("a", { class: "src", href: r.cadUrl, target: "_blank", rel: "noopener noreferrer" }, hostOf(r.cadUrl)) : null);
+    }
+    function stageCell(r, opts) {
+      var cur = r.stage || "plan";
+      var lbl = (opts.filter(function (o) { return o[0] === cur; })[0] || [cur, cur])[1];
+      if (!ed) return h("td", null, h("span", { class: "chip k-" + cur }, lbl));
+      return h("td", null, h("select", { class: "kst", "data-v": cur, id: "kstage-" + r.id, "aria-label": "Design stage for " + r.part,
+        onchange: function (e) { setKitStage(r, e.target.value); } },
+        opts.map(function (o) { var op = h("option", { value: o[0] }, o[1]); if (o[0] === cur) op.selected = true; return op; })));
+    }
+    function partCell(r) {
+      return h("td", { class: "item" }, h("div", { class: "n" }, r.part, r.counts ? h("span", { class: "chip c-build", title: "These units count toward the build quantity" }, "Build part") : null),
+        r.role ? h("div", { class: "sp" }, r.role) : null, r.why ? h("div", { class: "nt" }, r.why) : null);
+    }
+    var tb = h("tbody");
+    if (buy.length) tb.append(h("tr", { class: "grp" }, h("td", { colspan: "4" }, "Buy", h("span", { class: "gsum" }, money(tot, true) + (est ? " (some est.)" : "")))));
+    buy.forEach(function (r) {
+      tb.append(h("tr", { id: "kit-" + r.id, "data-stage": r.stage || "plan" }, partCell(r),
+        h("td", null, h("div", { class: "mono" }, r.unit === 0 ? "Free" : r.qty + " x " + (typeof r.unit === "number" ? money(r.unit, true) : "?") + " = " + money(kitExt(r), true)),
+          h("div", { class: "sp" }, (r.vendor || "") + (r.basis === "Est." && r.unit !== 0 ? " · est." : "")),
+          r.url ? h("a", { class: "src", href: r.url, target: "_blank", rel: "noopener noreferrer" }, hostOf(r.url)) : null),
+        cadCell(r), stageCell(r, KSTAGE_BUY)));
+    });
+    if (data.length) {
+      tb.append(h("tr", { class: "grp" }, h("td", { colspan: "4" }, "Model from published data, no sample")));
+      data.forEach(function (r) {
+        tb.append(h("tr", { id: "kit-" + r.id, "data-stage": r.stage || "plan" }, partCell(r), h("td", { class: "note" }, r.vendorNote || "Not buying a sample"), cadCell(r), stageCell(r, KSTAGE_DATA)));
+      });
+    }
+    if (!all.length) tb.append(h("tr", null, h("td", { colspan: "4", class: "note" }, "Nothing staged here yet.")));
+
+    var vlist = Object.keys(vend).sort(function (a, b) { return vend[b] - vend[a]; });
+    var stats = [h("div", { class: "stat" }, h("div", { class: "v num" }, money(tot, tot % 1 !== 0)), h("div", { class: "l" }, FIT ? "stage 1 total" : "stage 2 total"))];
+    if (build > 0 && build < tot) stats.push(h("div", { class: "stat" }, h("div", { class: "v num" }, money(tot - build, (tot - build) % 1 !== 0)), h("div", { class: "l" }, "beyond build parts")));
+    stats.push(h("div", { class: "stat" }, h("div", { class: "v num" }, String(toOrder)), h("div", { class: "l" }, "still to order")));
+    if (FIT) stats.push(h("div", { class: "stat" }, h("div", { class: "v num" }, modeled + " / " + all.length), h("div", { class: "l" }, "modeled")));
+    var sum = h("div", { class: "kitsum" }, stats,
+      vlist.length ? h("div", { class: "vend" }, h("div", { class: "l" }, "Not yet ordered, by vendor"),
+        h("ul", null, vlist.map(function (v) { return h("li", null, h("span", null, v), h("span", { class: "mono" }, money(vend[v], true))); }))) : null);
+
+    var head = FIT
+      ? h("div", { class: "sec-head" }, h("h3", null, "Stage 1: Mechanical fitment"), h("span", { class: "note" }, "What you need in hand to draw the panel for the laser"))
+      : h("div", { class: "sec-head" }, h("h3", null, "Stage 2: Lighting and aesthetics"), h("span", { class: "note" }, "After the panel geometry is set"));
+    var foot = FIT
+      ? "Stage runs Not ordered → Ordered → In hand → Modeled. Build parts bought here at full quantity also move ahead in the BOM below. No maker publishes CAD for these parts; buttons and balltops are simple revolves drawn from the listed dimensions, then checked against the samples."
+      : "Nothing here changes a hole in the panel. The strip and the tinted sample settle the backlight placement (under-lit or edge-lit) and the sheet color.";
+    return h("section", { class: "card stagecard", id: FIT ? "staging" : "staging2", style: "display:grid;gap:14px" },
+      head, sum,
+      h("div", { class: "tablewrap" }, h("table", { class: "ptable ktable" },
+        h("thead", null, h("tr", null, h("th", null, "Part"), h("th", null, "Buy"), h("th", null, "CAD source"), h("th", null, "Stage"))), tb)),
+      h("p", { class: "note", style: "margin:0" }, foot));
+  }
+
+  // ------------------------------------------------------------------ parts view
+  function vParts() {
+    var charts = h("div", { class: "charts" },
+      h("figure", { class: "card chart", id: "budget" },
+        h("h3", { style: "margin-bottom:10px" }, "Budget by track"), budgetChart(),
+        h("figcaption", null, "Solid: parts marked Buy. Light: optional extras. Before shipping and tax. Rows marked Est. are placeholders until quoted.")),
+      h("figure", { class: "card chart", id: "procure" },
+        h("h3", { style: "margin-bottom:10px" }, "Ordering progress"), procChart(),
+        h("figcaption", null, "Count of Buy and Have rows by stage.")));
+
+    var f = S.f;
+    var rows = S.bom.slice().sort(byOrder).filter(function (r) {
+      if (f.track !== "all" && r.track !== f.track) return false;
+      if (f.status !== "all" && r.status !== f.status) return false;
+      if (f.q) { var q = f.q.toLowerCase(); if ((r.id + " " + r.item + " " + r.spec + " " + (r.notes || "")).toLowerCase().indexOf(q) < 0) return false; }
+      return true;
+    });
+    var filt = h("div", { class: "ftr" },
+      h("label", { for: "f-track" }, "Track",
+        h("select", { id: "f-track", onchange: function (e) { S.f.track = e.target.value; render(); } },
+          [["all", "All tracks"]].concat(TRACKS.map(function (t) { return [t.id, t.name]; })).map(function (o) { var op = h("option", { value: o[0] }, o[1]); if (o[0] === f.track) op.selected = true; return op; }))),
+      h("label", { for: "f-status" }, "Status",
+        h("select", { id: "f-status", onchange: function (e) { S.f.status = e.target.value; render(); } },
+          ["all"].concat(BSTATUS).map(function (o) { var op = h("option", { value: o }, o === "all" ? "All" : o); if (o === f.status) op.selected = true; return op; }))),
+      h("label", { for: "f-q" }, "Search",
+        h("input", { id: "f-q", type: "search", value: f.q, placeholder: "Seimitsu, USB, acrylic", onchange: function (e) { S.f.q = e.target.value; render(); },
+          onkeydown: function (e) { if (e.key === "Enter") { S.f.q = e.target.value; e.target.blur(); } } })),
+      h("span", { class: "sum num" }, rows.length + " rows · " + money(rows.reduce(function (m, r) { return m + (r.status === "Buy" ? ext(r) : 0); }, 0)) + " to buy"));
+
+    var tbody = h("tbody");
+    var groups = {};
+    rows.forEach(function (r) { (groups[r.group] = groups[r.group] || []).push(r); });
+    var gnames = Object.keys(groups).sort(function (a, b) {
+      var ia = GROUP_ORDER.indexOf(a), ib = GROUP_ORDER.indexOf(b);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+    });
+    gnames.forEach(function (g) {
+      var gr = groups[g], tot = bomTotals(gr);
+      tbody.append(h("tr", { class: "grp" }, h("td", { colspan: "7" },
+        h("span", { class: "tag t-" + gr[0].track, style: "margin-right:8px" }), g,
+        h("span", { class: "gsum" }, money(tot.Buy, true) + " buy" + (tot.Optional ? " · " + money(tot.Optional, true) + " optional" : "")))));
+      gr.forEach(function (r) { tbody.append(bomRow(r)); });
+    });
+    if (!rows.length) tbody.append(h("tr", null, h("td", { colspan: "7", class: "note" }, "No parts match these filters.")));
+
+    var table = h("div", { class: "tablewrap" }, h("table", { id: "bom" },
+      h("thead", null, h("tr", null, h("th", null, "Part"), h("th", { class: "r" }, "Qty"), h("th", { class: "r" }, "Unit"), h("th", { class: "r" }, "Ext"),
+        h("th", null, "Status"), h("th", null, "Stage"), h("th", null, "Source"))), tbody));
+
+    return h("div", { class: "view" }, dataNote(), stagingCard("fit"), stagingCard("look"), charts, h("section", { class: "card", style: "display:grid;gap:14px" },
+      h("div", { class: "sec-head" }, h("h3", null, "Bill of materials"), h("span", { class: "note" }, canEdit() ? "Edit qty, unit price, status and stage; totals update as you go." : "Turn on Edit to change quantities, prices, status and stage.")), filt), table);
+  }
+  function bomRow(r) {
+    var ed = canEdit();
+    function numIn(field, cls, label) {
+      var v = r[field];
+      return h("input", { class: cls + " num", type: "number", step: field === "qty" ? "1" : "0.01", min: "0", id: field + "-" + r.id, "aria-label": label + " for " + r.item,
+        value: v == null ? "" : String(v), placeholder: field === "unit" ? "?" : "",
+        onchange: function (e) {
+          var raw = e.target.value.trim();
+          var val = raw === "" ? null : Number(raw);
+          if (raw !== "" && !isFinite(val)) return;
+          if (field === "qty" && val == null) val = 0;
+          var p = {}; p[field] = val; if (field === "unit") p.basis = "Edited";
+          patch("bom", r.id, p);
+        } });
+    }
+    var qtyCell, unitCell, stCell, sgCell;
+    var stageLbl = (STAGES.filter(function (o) { return o[0] === (r.stage || "none"); })[0] || ["", r.stage])[1];
+    if (ed) {
+      qtyCell = numIn("qty", "q", "Quantity");
+      unitCell = numIn("unit", "u", "Unit price");
+      stCell = h("select", { class: "bst", "data-v": r.status, id: "status-" + r.id, "aria-label": "Status for " + r.item,
+        onchange: function (e) { var p = { status: e.target.value }; if (e.target.value === "Have" && (r.stage || "none") === "none") p.stage = "onhand"; patch("bom", r.id, p); } },
+        BSTATUS.map(function (o) { var op = h("option", { value: o }, o); if (o === r.status) op.selected = true; return op; }));
+      sgCell = h("select", { id: "stage-" + r.id, "aria-label": "Stage for " + r.item,
+        onchange: function (e) { patch("bom", r.id, { stage: e.target.value }); } },
+        STAGES.map(function (o) { var op = h("option", { value: o[0] }, o[1]); if (o[0] === (r.stage || "none")) op.selected = true; return op; }));
+    } else {
+      qtyCell = h("span", { class: "num mono" }, r.qty == null ? "–" : String(r.qty));
+      unitCell = h("span", { class: "num mono" }, typeof r.unit === "number" ? money(r.unit, true) : "?");
+      stCell = h("span", { class: "chip bst", "data-v": r.status }, r.status);
+      sgCell = h("span", { class: "note" }, stageLbl);
+    }
+    var src = null;
+    if (r.source && /^https:\/\//.test(r.source)) src = h("a", { class: "src", href: r.source, target: "_blank", rel: "noopener noreferrer" }, hostOf(r.source));
+    return h("tr", { "data-status": r.status, id: "row-" + r.id },
+      h("td", { class: "item" }, h("div", { class: "n" }, r.item, h("span", { class: "rid" }, r.id)),
+        h("div", { class: "sp" }, r.spec), r.notes ? h("div", { class: "nt" }, r.notes) : null, r.dims ? h("div", { class: "dm" }, r.dims) : null),
+      h("td", { class: "r" }, qtyCell),
+      h("td", { class: "r" }, unitCell, h("div", { class: "note", style: "font-size:11px;margin-top:2px" }, r.basis || "")),
+      h("td", { class: "r num mono" }, typeof r.unit === "number" ? money(ext(r), true) : "–"),
+      h("td", null, stCell),
+      h("td", null, sgCell),
+      h("td", null, src || h("span", { class: "note" }, "–")));
+  }
+  function budgetChart() {
+    var W = 520, rowH = 46, top = 8, left = 104, right = 132;
+    var data = TRACKS.map(function (t) { var b = bomTotals(bomOf(t.id)); return { t: t, buy: b.Buy, opt: b.Optional }; });
+    var max = Math.max.apply(null, data.map(function (d) { return d.buy + d.opt; }).concat([1]));
+    var Hh = top + data.length * rowH + 26;
+    var svg = s("svg", { viewBox: "0 0 " + W + " " + Hh, role: "img", "aria-label": data.map(function (d) { return d.t.name + " " + money(d.buy) + " to buy plus " + money(d.opt) + " optional"; }).join("; ") });
+    var span = W - left - right;
+    var step = max > 600 ? 200 : 100;
+    for (var g = 0; g <= max; g += step) {
+      var gx = left + g / max * span;
+      svg.append(s("line", { x1: gx, x2: gx, y1: top - 2, y2: top + data.length * rowH - 6, class: "grid" }));
+      svg.append(s("text", { x: gx, y: top + data.length * rowH + 12, class: "val", "text-anchor": "middle" }, "$" + g));
+    }
+    data.forEach(function (d, i) {
+      var y = top + i * rowH;
+      var wb = d.buy / max * span, wo = d.opt / max * span;
+      svg.append(s("text", { x: 0, y: y + 21, class: "lab" }, d.t.name));
+      var r1 = s("rect", { x: left, y: y + 6, width: Math.max(wb, 0), height: 22, rx: 2, fill: d.t.color });
+      r1.append(s("title", null, d.t.name + ": " + money(d.buy) + " to buy"));
+      svg.append(r1);
+      var r2 = s("rect", { x: left + wb, y: y + 6, width: Math.max(wo, 0), height: 22, fill: d.t.color, "fill-opacity": .32 });
+      r2.append(s("title", null, d.t.name + ": " + money(d.opt) + " optional"));
+      svg.append(r2);
+      svg.append(s("text", { x: left + wb + wo + 8, y: y + 21, class: "val" }, money(d.buy) + (d.opt ? " + " + money(d.opt) : "")));
+    });
+    var tb = data.reduce(function (m, d) { return m + d.buy; }, 0), to = data.reduce(function (m, d) { return m + d.opt; }, 0);
+    return h("div", null, svg, h("div", { class: "legend", style: "margin-top:4px" }, h("span", { class: "num" }, "Total " + money(tb) + " to buy · " + money(to) + " optional")));
+  }
+  function procChart() {
+    var W = 520, rowH = 46, left = 104, top = 8;
+    var cols = [["installed", "var(--good)", 1], ["onhand", "var(--good)", .5], ["ordered", "var(--warn)", 1], ["none", "var(--line)", 1]];
+    var svg = s("svg", { viewBox: "0 0 " + W + " " + (top + TRACKS.length * rowH), role: "img", "aria-label": "Rows by ordering stage for each track" });
+    var span = W - left - 8;
+    TRACKS.forEach(function (t, i) {
+      var rows = bomOf(t.id).filter(function (r) { return r.status === "Buy" || r.status === "Have"; });
+      var c = { none: 0, ordered: 0, onhand: 0, installed: 0 };
+      rows.forEach(function (r) { c[r.stage || "none"]++; });
+      var tot = rows.length || 1, x = left, y = top + i * rowH;
+      svg.append(s("text", { x: 0, y: y + 21, class: "lab" }, t.name));
+      cols.forEach(function (col) {
+        var w = c[col[0]] / tot * span;
+        if (w <= 0) return;
+        var r = s("rect", { x: x, y: y + 6, width: w, height: 22, fill: col[1], "fill-opacity": col[2] });
+        r.append(s("title", null, t.name + ": " + c[col[0]] + " " + STAGES.filter(function (st) { return st[0] === col[0]; })[0][1].toLowerCase()));
+        svg.append(r);
+        if (w > 26) svg.append(s("text", { x: x + w / 2, y: y + 21, class: col[0] === "none" ? "val" : "inl", "text-anchor": "middle" }, String(c[col[0]])));
+        x += w;
+      });
+    });
+    return h("div", null, svg, h("div", { class: "legend", style: "margin-top:4px" },
+      h("span", null, h("i", { style: "background:var(--good)" }), "Installed"),
+      h("span", null, h("i", { style: "background:color-mix(in srgb,var(--good) 50%,transparent)" }), "On hand"),
+      h("span", null, h("i", { style: "background:var(--warn)" }), "Ordered"),
+      h("span", null, h("i", { style: "background:var(--line)" }), "Not ordered")));
+  }
+
+  // ------------------------------------------------------------------ design view
+  function vDesign() {
+    var spec = h("div", { class: "spec" }, TRACKS.map(function (tr) {
+      var decs = S.decisions.filter(function (d) { return d.track === tr.id; }).sort(byOrder);
+      return h("section", { class: "card", style: "--tc:" + tr.color, id: "spec-" + tr.id }, h("h3", null, tr.name), decList(decs, true));
+    }));
+    return h("div", { class: "view" }, dataNote(),
+      h("div", { class: "sec-head" }, h("h2", null, "Current design"), h("span", { class: "note" }, canEdit() ? "Change a decision's state when you settle it." : "Turn on Edit to change a decision's state.")),
+      spec, panelFigure(), buttonsFigure(), partsFigure(), ioFigure());
+  }
+  function panelFigure() {
+    var PX = 1.181; // px per mm at 30 px/in
+    var svg = s("svg", { viewBox: "0 0 960 352", class: "cp", role: "img",
+      "aria-label": "Control panel top view, schematic: two players, each a translucent balltop stick and eight clear Seimitsu buttons in a Vewlix arc, yellow top row and red bottom row; smoke Start and Coin for each player and smoke Menu and Exit at the top center; a removable trackball plate with a blank cover in the middle." });
+    svg.append(s("rect", { x: 10, y: 10, width: 940, height: 300, rx: 14, class: "panel" }));
+    var top = [[0, 0], [36.5, -10], [73, -10], [109.5, -4]];
+    var bot = top.map(function (p) { return [p[0] - 3, p[1] + 38]; });
+    var r = 15 * PX;
+    function btn(cx, cy, rad, cls) {
+      svg.append(s("circle", { cx: cx, cy: cy, r: rad, class: cls }));
+      svg.append(s("circle", { cx: cx, cy: cy, r: rad, class: "rim" }));
+    }
+    function player(dx, label) {
+      var sx = 95 + dx, sy = 192;
+      svg.append(s("circle", { cx: sx, cy: sy, r: 34, class: "gate" }));
+      svg.append(s("circle", { cx: sx, cy: sy, r: 20, class: "ball" }));
+      var bx = sx + 101, by = sy - 22;
+      top.forEach(function (p) { btn(bx + p[0] * PX, by + p[1] * PX, r, "bY"); });
+      bot.forEach(function (p) { btn(bx + p[0] * PX, by + p[1] * PX, r, "bR"); });
+      svg.append(s("text", { x: sx - 30, y: 292, class: "ink" }, label));
+      [["START", 165], ["COIN", 205]].forEach(function (b) {
+        btn(sx + b[1], 54, r, "bS");
+        svg.append(s("text", { x: sx + b[1], y: 84, class: "tiny", "text-anchor": "middle" }, b[0]));
+      });
+    }
+    player(0, "P1");
+    player(542, "P2");
+    svg.append(s("rect", { x: 414, y: 128, width: 132, height: 132, rx: 10, class: "plate" }));
+    svg.append(s("text", { x: 480, y: 188, class: "tiny", "text-anchor": "middle" }, "TRACKBALL PLATE"));
+    svg.append(s("text", { x: 480, y: 204, class: "tiny", "text-anchor": "middle" }, "blank cover for now"));
+    [["MENU", 446], ["EXIT", 514]].forEach(function (b) {
+      btn(b[1], 54, r, "bS");
+      svg.append(s("text", { x: b[1], y: 84, class: "tiny", "text-anchor": "middle" }, b[0]));
+    });
+    svg.append(s("path", { d: "M10,326 V340 M950,326 V340 M10,333 H950", class: "dim" }));
+    svg.append(s("rect", { x: 214, y: 322, width: 532, height: 18, fill: "var(--card)" }));
+    svg.append(s("text", { x: 480, y: 336, class: "dimt", "text-anchor": "middle" }, "controlW 865 mm, between the side walls · schematic, not to scale"));
+    return h("figure", { class: "card", id: "panel" },
+      h("div", { class: "sec-head", style: "margin-bottom:12px" }, h("h3", null, "Control panel"), h("span", { class: "note" }, "Top view, schematic")),
+      h("div", { class: "canvas" }, svg),
+      h("figcaption", null, "One 1/4\" (6.35 mm) sheet of transparent colored cast acrylic, laser cut at the makerspace, graphics engraved mirrored on the underside (sheet color still open). Per player: a Sanwa JLF with a translucent Kori balltop and eight 30 mm clear Seimitsu buttons in a Vewlix arc, yellow on top and red below. Smoke Start and Coin for each player; smoke Menu and Exit wired to P1's board. The center holds a removable trackball plate with a blank cover until a trackball is added. Player spacing, panel depth and panel mounting are still open."));
+  }
+  function buttonsFigure() {
+    var ROWS = [["b04", "Top row, both players"], ["b03", "Bottom row, both players"], ["b05", "Start and Coin, both players"], ["b06", "Menu and Exit"], ["b02", "Balltops"], ["b77", "Trackball clicks"]];
+    var tb = h("tbody"), total = 0;
+    ROWS.forEach(function (x) {
+      var r = bomById(x[0]);
+      if (!r) return;
+      var e = ext(r);
+      if (r.status === "Buy") total += e;
+      var stage = r.status === "Future" ? "Later" : (STAGES.filter(function (o) { return o[0] === (r.stage || "none"); })[0] || ["", ""])[1];
+      tb.append(h("tr", null,
+        h("td", { class: "item" }, h("div", { class: "n" }, x[1])),
+        h("td", null, h("div", null, r.spec), r.source ? h("a", { class: "src", href: r.source, target: "_blank", rel: "noopener noreferrer" }, hostOf(r.source)) : null),
+        h("td", { class: "r mono" }, r.qty + " x " + money(r.unit, true)),
+        h("td", { class: "r mono" }, money(e, true)),
+        h("td", null, h("span", { class: "chip" + (r.status === "Future" ? " s-future" : stage === "On hand" ? " s-decided" : stage === "Ordered" ? " s-proposed" : "") }, stage))));
+    });
+    tb.append(h("tr", { class: "tot" }, h("td", { class: "item" }, h("div", { class: "n" }, "Total now")), h("td", null), h("td", null),
+      h("td", { class: "r" }, h("div", { class: "tv mono" }, money(total, true))), h("td", { class: "note" }, "Trackball clicks not included")));
+    var k27 = taskById("k27");
+    var notes = h("ul", { class: "notes" },
+      h("li", null, h("b", null, "One part, one hole. "), "Every button is a 30 mm Seimitsu PS-14-KN screw-in: 34.5 mm bezel, about 32.5 mm below the panel, .110\" terminals, fits 1/4\" acrylic. Colors set the roles."),
+      h("li", null, "Chosen Nov 23 after the stage 1 samples: the clear Seimitsu felt and looked better than the Sanwa OBSN-30. Its thin black lock ring is neater through a clear panel at 36.5 mm spacing; check clearance at Vewlix's tighter bottom index/middle pair with a coupon."),
+      h("li", null, "Translucent yellow is a listed color, but no live US listing was confirmed on Nov 23. Avoid the \"clear white yellow\" (solid plunger) and the PS-14-K snap-in. Smoke is fairly dark, so it glows less over the backlight."),
+      h("li", null, "Rejected: the regular Sanwa set ($74.00) and 24 mm system buttons. The Sanwa LB-35 stays only as a mockup stand-in balltop."));
+    var light = h("ul", { class: "notes" },
+      h("li", null, h("b", null, "Decided: "), "ambient light under the clear panel, no per-button LEDs (those only fit Sanwa OBSC snap-ins, which would need a pocket milled under every hole)."),
+      h("li", null, h("b", null, "Under-lit: "), "strip on the control box walls below the panel, aimed across its underside. Lights the sheet, the buttons and the wiring, N64-style. No change to the panel or the cabinet's critical dims."),
+      h("li", null, h("b", null, "Edge-lit: "), "strip pressed against the panel's laser-cut edge, so the underside engraving and hole edges glow while the rest stays clear. Needs a channel in the cabinet frame, so decide before the cabinet's final CAD."),
+      h("li", null, "Either way, everything under the panel is on display: tidy wire runs, encoder boards mounted where they look intentional. Power the strip from the PC PSU's 5 V, not the encoder's USB; GP2040-CE's case-LED modes (Ambient, Linked, Off) could drive it from P1's board."));
+    return h("figure", { class: "card", id: "buttons" },
+      h("div", { class: "sec-head", style: "margin-bottom:12px" }, h("h3", null, "Buttons and backlight"), h("span", { class: "chip s-decided" }, "Buttons decided")),
+      h("div", { class: "tablewrap" }, h("table", { class: "ptable otable" },
+        h("thead", null, h("tr", null, h("th", null, "Role"), h("th", null, "Part"), h("th", { class: "r" }, "Qty"), h("th", { class: "r" }, "Ext"), h("th", null, "Stage"))), tb)),
+      notes,
+      h("h4", { class: "subh" }, "Ambient backlight", k27 && k27.status !== "done" ? h("span", { class: "chip s-open" }, "Placement open") : null),
+      light,
+      h("figcaption", null, "Quantities, prices and stages come from the BOM rows (b02-b06, b77). Prices from Focus Attack and Paradise Arcade, Nov 2026, before shipping."));
+  }
+  function partsFigure() {
+    var rows = S.bom.filter(function (r) { return r.track === "controls" && r.group === "Control panel" && r.dims; }).sort(byOrder);
+    var tb = h("tbody");
+    rows.forEach(function (r) {
+      var out = /out of stock/i.test(r.notes || "");
+      tb.append(h("tr", { id: "pd-" + r.id },
+        h("td", { class: "item" }, h("div", { class: "n" }, r.item), h("div", { class: "sp" }, r.spec)),
+        h("td", null, h("div", { class: "dm" }, r.dims)),
+        h("td", { class: "r num mono" }, typeof r.unit === "number" ? money(r.unit, true) : "–"),
+        h("td", null, out ? h("span", { class: "warn" }, "Out of stock") : h("span", { class: "chip s-" + (r.status === "Buy" || r.status === "Have" ? "decided" : "future") }, r.status),
+          r.source && /^https:\/\//.test(r.source) ? h("div", null, h("a", { class: "src", href: r.source, target: "_blank", rel: "noopener noreferrer" }, hostOf(r.source))) : null)));
+    });
+    if (!rows.length) tb.append(h("tr", null, h("td", { colspan: "4", class: "note" }, "No design data yet.")));
+    return h("figure", { class: "card", id: "partsdata" },
+      h("div", { class: "sec-head", style: "margin-bottom:12px" }, h("h3", null, "Control panel parts: design data"), h("span", { class: "note" }, "Model placeholder bodies from these")),
+      h("div", { class: "tablewrap" }, h("table", { class: "ptable" },
+        h("thead", null, h("tr", null, h("th", null, "Part"), h("th", null, "Design data"), h("th", { class: "r" }, "Unit"), h("th", null, "Status"))), tb)),
+      h("figcaption", null, "Prices and stock as last checked (Nov 17-23, 2026). The full sourcing list, with quantities and totals, is on the Parts & BOM tab."));
+  }
+  function ioFigure() {
+    var svg = s("svg", { viewBox: "0 0 960 250", class: "io", role: "img",
+      "aria-label": "Front strip with one oversized removable I/O plate holding six equal bays: player modules P1 to P4, each a GameCube socket above a USB-A port, and two spare bays with blank fillers. GameCube sockets run to adapter ports 1 to 4; USB ports run to the motherboard." });
+    svg.append(s("rect", { x: 10, y: 22, width: 940, height: 156, rx: 6, class: "apron" }));
+    svg.append(s("text", { x: 22, y: 40, class: "apl" }, "FRONT STRIP · 12.7 MM PLY"));
+    svg.append(s("rect", { x: 110, y: 46, width: 740, height: 120, rx: 8, class: "plate" }));
+    [[120, 56], [840, 56], [120, 156], [840, 156]].forEach(function (p) { svg.append(s("circle", { cx: p[0], cy: p[1], r: 4, class: "ins" })); });
+    var n = 6, gap = 8, x0 = 132, inner = 696, bw = (inner - gap * (n - 1)) / n, y = 56, bh = 100;
+    for (var i = 0; i < n; i++) {
+      var x = x0 + i * (bw + gap), cx = x + bw / 2;
+      if (i < 4) {
+        svg.append(s("rect", { x: x, y: y, width: bw, height: bh, rx: 8, class: "mod" }));
+        svg.append(s("text", { x: x + 9, y: y + 19, class: "pl" }, "P" + (i + 1)));
+        var gx = cx - 26, gy = y + 26, gw = 52, gh = 28;
+        var d = "M" + gx + "," + (gy + gh) + " V" + (gy + 9) + " Q" + gx + "," + gy + " " + (gx + 9) + "," + gy +
+          " H" + (cx - 7) + " V" + (gy + 5) + " H" + (cx + 7) + " V" + gy + " H" + (gx + gw - 9) +
+          " Q" + (gx + gw) + "," + gy + " " + (gx + gw) + "," + (gy + 9) + " V" + (gy + gh) + " Z";
+        svg.append(s("path", { d: d, class: "gc" }));
+        svg.append(s("rect", { x: gx + 10, y: gy + 11, width: gw - 20, height: 10, rx: 3, class: "gcin" }));
+        svg.append(s("rect", { x: cx - 20, y: y + 66, width: 40, height: 16, rx: 2, class: "usb" }));
+        svg.append(s("rect", { x: cx - 15, y: y + 69, width: 30, height: 4, class: "tongue" }));
+        svg.append(s("path", { d: "M" + cx + "," + (y + bh) + " V188", class: "lead" }));
+        svg.append(s("text", { x: cx, y: 204, class: "wh", "text-anchor": "middle" }, "GC → port " + (i + 1)));
+        svg.append(s("text", { x: cx, y: 222, class: "w", "text-anchor": "middle" }, "USB → board"));
+      } else {
+        svg.append(s("rect", { x: x, y: y, width: bw, height: bh, rx: 8, class: "blank" }));
+        svg.append(s("text", { x: cx, y: y + bh / 2 + 4, class: "sp", "text-anchor": "middle" }, "SPARE"));
+      }
+    }
+    var notes = h("ul", { class: "notes" },
+      h("li", null, "One routed opening in the front strip holds a removable plate, so ports change by swapping modules or recutting the plate, not the cabinet. Threaded inserts take the plate screws."),
+      h("li", null, "Every bay is the same size, sized for the largest likely future module (for example HDMI + USB-C keystone couplers for a handheld dock). Spare bays get blank fillers. Modules print on the A1 Mini."),
+      h("li", null, "Keep the order fixed: module P1's socket goes to adapter port 1, and so on, so the labels match Slippi's ports. The Mayflash stays in Wii U mode inside the cab; both its USB leads go to the hub (the second powers rumble)."),
+      h("li", null, "The four USB-A ports run to the Z270-A PRO's internal headers (2x USB 3.0 + 2x USB 2.0)."),
+      h("li", null, "Melee uses up to four GameCube pads with no XInput involved. For modern 4-player split-screen, Windows' XInput tops out at four controllers and the two stick boards already hold two, so the sticks need a way to step aside (open decision)."));
+    return h("figure", { class: "card", id: "frontio" },
+      h("div", { class: "sec-head", style: "margin-bottom:12px" }, h("h3", null, "Front I/O plate"), h("span", { class: "note" }, "Schematic, not to scale")),
+      h("div", { class: "canvas" }, svg), notes,
+      h("figcaption", null, "P1-P4 player modules (GameCube socket over USB-A) plus spare bays on one oversized, removable plate."));
+  }
+
+  // ------------------------------------------------------------------ routing
+  function fromHash() {
+    var v = (location.hash || "").replace("#", "");
+    if (!VIEWS.some(function (x) { return x.id === v; })) v = "overview";
+    S.view = v;
+  }
+  window.addEventListener("hashchange", function () { fromHash(); S.armed = null; render(); window.scrollTo(0, 0); });
+  fromHash();
+  try { S.edit = localStorage.getItem(EDIT_KEY) === "1"; } catch (e) { S.edit = false; }
+  render();
+
+  // ------------------------------------------------------------------ data
+  fetch(DATA_URL, { cache: "no-cache" }).then(function (res) {
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return res.text();
+  }).then(function (text) {
+    var data = JSON.parse(text);
+    S.baseText = text;
+    S.baseHash = fnv(text);
+    var d = readDraft();
+    if (d && d.data && collsJson(d.data) === collsJson(data)) { clearDraft(); d = null; }
+    if (d && d.base === S.baseHash && d.data) { useData(d.data); S.dirty = d.count || 1; }
+    else { useData(data); if (d && d.data) S.staleDraft = d; }
+    S.loaded = true;
+    render();
+  }).catch(function (e) {
+    S.loadErr = (e && e.message) || "unknown error";
+    render();
+  });
+})();
+</script>
+</body>
+</html>
