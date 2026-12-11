@@ -1,7 +1,7 @@
 {
   "meta": {
     "project": "Countertop Arcade Build",
-    "summary": "Neo Geo-style 2-player countertop cabinet with a clear acrylic control panel and a removable center trackball plate, built around a GTX 1080 PC, with four front GameCube ports and four USB ports for 4-player split-screen.",
+    "summary": "Neo Geo-style 2-player countertop cabinet with a clear acrylic control panel and a removable center trackball plate, built around a GTX 1080 PC, with four front GameCube ports and four USB ports for 4-player split-screen. Primary goals: retro game emulation, Super Smash Bros. Melee, and World of Warcraft PvP battlegrounds on the arcade controls.",
     "asOf": "2026-12-11",
     "source": "Exported from the Claude artifact tracker (Countertop Arcade Build) on 2026-12-11."
   },
@@ -517,8 +517,8 @@
       "kind": "decision",
       "status": "todo",
       "needs": [],
-      "detail": "Needs to launch Slippi, Steam games and emulators from the sticks and trackball.",
-      "updated": "2026-11-17"
+      "detail": "Needs to launch emulators, Slippi, World of Warcraft (Battle.net) and Steam games from the sticks and trackball.",
+      "updated": "2026-12-11"
     },
     {
       "id": "c17",
@@ -2483,9 +2483,9 @@
       "order": 8,
       "topic": "Target load",
       "state": "decided",
-      "choice": "Melee (Slippi) and Cuphead, plus lighter modern Steam couch co-op games",
-      "note": "Couch co-op added Nov 22. Heavier new releases mean 1080p or upscaling at low-medium settings; the i5-7600K's 4 threads are the limit, and a used i7-7700K is the drop-in upgrade.",
-      "updated": "2026-11-23"
+      "choice": "Primary: (1) retro game emulation, (2) Super Smash Bros. Melee (Slippi), (3) World of Warcraft PvP battlegrounds on the arcade controls. Also Cuphead and lighter modern Steam couch co-op games",
+      "note": "Primary goals set Dec 11. Couch co-op added Nov 22. World of Warcraft needs 128 GB free on an SSD. Heavier new releases mean 1080p or upscaling at low-medium settings; the i5-7600K's 4 threads are the limit, and a used i7-7700K is the drop-in upgrade.",
+      "updated": "2026-12-11"
     },
     {
       "id": "d10",

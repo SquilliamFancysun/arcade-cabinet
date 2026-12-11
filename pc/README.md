@@ -2,6 +2,8 @@
 
 How the cabinet's PC is set up, what state it is in, and the scripts that did it. The PC is the bench build from the main README (i5-7600K, GTX 1080, MSI Z270-A PRO, Windows 11 Home on a 250 GB NVMe SSD).
 
+The PC serves the cabinet's three primary goals, in order: retro game emulation, Super Smash Bros. Melee, and World of Warcraft PvP battlegrounds on the arcade controls.
+
 Everything lives under `C:\Arcade` on the PC. The scripts in [`scripts/`](scripts/) are a copy of `C:\Arcade\Scripts`, which is the live location: the shortcuts and the arcade-mode sign-in entry point there by full path. After changing a script on the PC, refresh the copy:
 
 ```powershell
@@ -88,7 +90,8 @@ A local account has no online password reset. Until step 4, the Microsoft accoun
 - DisplayPort monitor (`p05`): set the refresh rate and G-Sync (`p09`).
 - PS1 and PS2 BIOS files, then test DuckStation and PCSX2. Still to launch: FBNeo, Wii, Naomi, a Steam game from the menu.
 - Check sound by ear and the menu with a controller.
-- Melee through Slippi uses Slippi's own Dolphin build, which RetroBat does not bundle. How it starts from the menu is still to work out.
+- Melee through Slippi uses Slippi's own Dolphin build, which RetroBat does not bundle. It is not installed yet, and it needs its own menu entry.
+- World of Warcraft is not installed yet. It comes through Battle.net, which RetroBat does not scan, so it needs its own menu entry too. It needs 128 GB free on an SSD; the boot SSD has about 170 GB free. How the sticks, buttons and trackball map to movement, camera, targeting and abilities is still to design.
 - Arcade mode dry run: on, restart, lands in the menu, off, restart.
 - Motherboard BIOS: Restore on AC Power Loss to Power On; XMP if the RAM choice allows it.
 - Take a fresh backup after the next round of changes.

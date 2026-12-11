@@ -6,6 +6,16 @@ A 2-player countertop arcade cabinet for a friend's gaming den. The control pane
 - **Tracker snapshot in the repo:** [TRACKER.md](TRACKER.md)
 - **Tracker data:** [`docs/data/tracker.json`](docs/data/tracker.json)
 
+## Goals
+
+The cabinet is built for three things, in this order:
+
+1. **Retro game emulation:** arcade and classic console games from one menu.
+2. **Super Smash Bros. Melee:** through Slippi, on GameCube controllers at the front ports.
+3. **World of Warcraft PvP battlegrounds:** played on the cabinet's arcade controls instead of a keyboard and mouse.
+
+Cuphead and lighter Steam couch co-op games come after those.
+
 ## At a glance
 
 | | |
@@ -18,7 +28,7 @@ A 2-player countertop arcade cabinet for a friend's gaming den. The control pane
 | Computer | i5-7600K, GTX 1080, SSD boot drive + 2 TB HDD, Windows 11. Proposed: MSI Z270-A PRO board, EVGA SuperNOVA 650 G2 PSU |
 | Display | LG 27GS75Q-B: 27" 1440p IPS, 180 Hz, G-Sync Compatible over DisplayPort, VESA 100 |
 | Audio | 2x Dayton DMA105-4 4" full-range drivers in sealed boxes beside the screen, ZK-TB21 2.1 amp board on the PSU's 12 V. Room kept for a sub |
-| Games | Melee (Slippi), Cuphead, and lighter modern Steam couch co-op games |
+| Games | Primary: retro game emulation, Melee (Slippi), and World of Warcraft PvP battlegrounds on the arcade controls. Also Cuphead and lighter modern Steam couch co-op games |
 
 ## Current state (as of December 11, 2026)
 
@@ -121,7 +131,7 @@ To add: `monitorBodyW` 613.5, `monitorBodyH` 371.6 and `monitorBodyD` 51.3 (LG s
 ### Computer
 
 - **Platform:** the old gaming PC rebuilt around its GTX 1080. The bench build runs an i5-7600K with Windows on a spare SSD; the 2 TB Barracuda becomes the second drive. Proposed picks from the spare parts: MSI Z270-A PRO over the Z170A Gaming M5, and the EVGA SuperNOVA 650 G2 over the NEX750B. Keep one Hyper 212-class cooler (plan about 170 mm clearance above the board).
-- **Target load:** Melee and Cuphead, plus lighter modern Steam couch co-op games. The i5-7600K's 4 threads are the limit for heavier games; a used i7-7700K is the drop-in upgrade.
+- **Target load:** emulators for arcade and classic console games, Melee on Slippi, and World of Warcraft battlegrounds, with Cuphead and lighter modern Steam couch co-op games after those. World of Warcraft needs 128 GB free on an SSD. The i5-7600K's 4 threads are the limit for heavier games; a used i7-7700K is the drop-in upgrade.
 - **OS:** Windows 11 for now (installed through Rufus because of the unsupported CPU). SteamOS is tabled until it supports NVIDIA, which likely won't include Pascal cards.
 - **Boot experience (planned):** auto-login to a local account and straight into a game front-end instead of the desktop, with the BIOS set to power on when AC returns so the cab starts from its own switch. Front-end candidates: LaunchBox Big Box, Playnite fullscreen, ES-DE.
 - **Monitor:** a 27" 1440p IPS (LG 27GS75Q-B) instead of the original 24" 1080p. It fills the body, works better for 4-player split-screen, and still shows 4:3 games at about 22". It runs G-Sync Compatible over DisplayPort. The cab is drawn around LG's no-stand body spec (613.5 x 371.6 x 51.3 mm), so measure the real unit before setting the bezel opening. Drop-in alternates in the same body: 27GS75QX-B and the older 27GR75Q-B. It runs off an external 19 V brick that needs a spot in the bay.
@@ -164,7 +174,7 @@ To add: `monitorBodyW` 613.5, `monitorBodyH` 371.6 and `monitorBodyD` 51.3 (LG s
 | Nov 22 | Oversized, removable front I/O plate and spare interior room for later add-ons. Couch co-op Steam games added to the target load. Computer platform proposed. |
 | Nov 23 | Onshape variable table in place; body width set to match the panel. Stage 1 samples arrived, and clear Seimitsu buttons won over Sanwa. Every button became a 30 mm PS-14-KN with color-coded roles. Audio set at two 4" drivers with room for a sub. Windows 11 chosen for now. |
 | Dec 1-2 | Bench build posts; Windows 11 moved onto an SSD. The trackball became a later add-on on its own removable plate. Acrylic hole-fit coupons cut, all good. Plywood test panel added before the final cut. |
-| Dec 11 | GitHub repo started; tracker exported to GitHub Pages. |
+| Dec 11 | GitHub repo started; tracker exported to GitHub Pages. Primary goals written down: retro game emulation, Melee, and World of Warcraft battlegrounds on the arcade controls. |
 
 ## Repository layout
 

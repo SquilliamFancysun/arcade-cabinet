@@ -178,7 +178,7 @@ Parts budget: $1,339.14 to buy ($152.90 ordered so far), $179.95 optional, $228.
 ### Software (0/4)
 
 - [ ] `p07` **Pick a game launcher / front-end** · _ready, decision_
-  Needs to launch Slippi, Steam games and emulators from the sticks and trackball.
+  Needs to launch emulators, Slippi, World of Warcraft (Battle.net) and Steam games from the sticks and trackball.
 - [ ] `p08` **Install Steam, Dolphin + Slippi and Cuphead** · _ready_
 - [ ] `p09` **Set up G-Sync over DisplayPort, auto-login, boot to launcher** · _waiting_ · waiting on `p05`, `p07`, `p08`
   Auto-login to a local account, front-end at startup, notifications off, Windows Update active hours. BIOS: Restore after AC Power Loss set to Power On so the cab boots from its own power switch.
@@ -200,7 +200,7 @@ Parts budget: $1,339.14 to buy ($152.90 ordered so far), $179.95 optional, $228.
 | Topic | State | Choice | Notes |
 |---|---|---|---|
 | Platform | Decided | Old gaming PC rebuilt around the GTX 1080 |  |
-| Target load | Decided | Melee (Slippi) and Cuphead, plus lighter modern Steam couch co-op games | Couch co-op added Nov 22. Heavier new releases mean 1080p or upscaling at low-medium settings; the i5-7600K's 4 threads are the limit, and a used i7-7700K is the drop-in upgrade. |
+| Target load | Decided | Primary: (1) retro game emulation, (2) Super Smash Bros. Melee (Slippi), (3) World of Warcraft PvP battlegrounds on the arcade controls. Also Cuphead and lighter modern Steam couch co-op games | Primary goals set Dec 11. Couch co-op added Nov 22. World of Warcraft needs 128 GB free on an SSD. Heavier new releases mean 1080p or upscaling at low-medium settings; the i5-7600K's 4 threads are the limit, and a used i7-7700K is the drop-in upgrade. |
 | Monitor | Decided | 27" 1440p IPS, G-Sync Compatible over DisplayPort (LG 27GS75Q-B) | Changed from 24" 1080p on Nov 17 to fill the ~30" body: better for 4-player split-screen and 4:3 games (~22" picture). The GTX 1080 handles 1440p for Melee and Cuphead. |
 | Handheld split-screen | Later | HDMI multiviewer (e.g. OREI UHD-201MV, about $150) into the monitor's HDMI; the PC stays on DisplayPort | The LG 27GS75Q-B has no picture-by-picture. Two Steam Decks or other handhelds (e.g. WoW: Forever, which runs well on them) share the screen side by side, each about a 13.5 in letterboxed picture; audio usually from one source at a time. The PC's HDMI out can be one of the two sources. |
 | Motherboard | Proposed | MSI Z270-A PRO (ATX) over the MSI Z170A Gaming M5 | Both candidates are ATX. Z270-A PRO: native 6th/7th gen support, 2x USB 3.0 + 2x USB 2.0 internal headers (4 + 4 ports), clean. Its CPU is unknown; move the i5-7600K over unless it holds an i7-6700K/7700K. Neither board has Wi-Fi. |
