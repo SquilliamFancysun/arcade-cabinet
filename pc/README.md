@@ -2,7 +2,7 @@
 
 How the cabinet's PC is set up, what state it is in, and the scripts that did it. The PC is the bench build from the main README (i5-7600K, GTX 1080, MSI Z270-A PRO, Windows 11 Home on a 250 GB NVMe SSD).
 
-The PC serves the cabinet's three primary goals, in order: retro game emulation, Super Smash Bros. Melee, and World of Warcraft PvP battlegrounds on the arcade controls.
+The PC serves the cabinet's goals, in order: retro game emulation, Cuphead on the arcade controls, World of Warcraft: Forever PvP battlegrounds on the arcade controls (stretch goal), and Super Smash Bros. Melee.
 
 Everything lives under `C:\Arcade` on the PC. The scripts in [`scripts/`](scripts/) are a copy of `C:\Arcade\Scripts`, which is the live location: the shortcuts and the arcade-mode sign-in entry point there by full path. After changing a script on the PC, refresh the copy:
 
@@ -18,7 +18,8 @@ Copy-Item C:\Arcade\Scripts\*.ps1 C:\Arcade\arcade-cabinet\pc\scripts\ -Force
 | GPU driver | Done. NVIDIA 582.78, driver-only install with HDMI/DisplayPort audio and PhysX |
 | Windows Update | Partly done. Cumulative updates installed; a restart is pending again |
 | Chipset drivers | **Not done.** Four Intel devices have no driver (SM Bus Controller, PCI Memory Controller, PCI Data Acquisition and Signal Processing Controller, Base System Device). `Install-WindowsUpdates.ps1` now includes driver updates and needs one elevated run |
-| Front-end | RetroBat 8.4.0 installed at `C:\Arcade\RetroBat` and configured. The tracker's launcher decision is still marked open |
+| Front-end | RetroBat 8.4.0 installed at `C:\Arcade\RetroBat` and configured. Confirmed as the cabinet's front-end on Dec 11 |
+| Steam | Installed. Nobody has signed in yet and no games are installed |
 | Emulators | RetroArch (bundled), MAME 0.289, DuckStation, PCSX2 2.8.2 and Dolphin installed |
 | Game tests | MAME, SNES, Genesis, GameCube and Dreamcast each ran a test game through RetroBat's launcher. PS1 starts and stops at once, which fits the missing BIOS. PCSX2, FBNeo, Wii and Naomi not launched yet. Sound and controllers not checked |
 | Display | 2560x1440 at 59 Hz over HDMI on a bench monitor. High refresh and G-Sync wait for the DisplayPort monitor (`p05`, `p09`) |
@@ -88,10 +89,11 @@ A local account has no online password reset. Until step 4, the Microsoft accoun
 - Restart, then run `Install-WindowsUpdates.ps1` elevated for the chipset drivers; confirm no device is left in error.
 - Fit the hard drive (`p15`): look at what is on it first, then format, give it a fixed letter, link `roms`, add a Steam library folder.
 - DisplayPort monitor (`p05`): set the refresh rate and G-Sync (`p09`).
-- PS1 and PS2 BIOS files, then test DuckStation and PCSX2. Still to launch: FBNeo, Wii, Naomi, a Steam game from the menu.
+- Cuphead (`p08`): sign in to Steam, install it, and check that it shows up in the RetroBat menu, starts and returns to the menu. Playing it on the sticks waits for the control panel (`k32`).
+- PS1 and PS2 BIOS files, then test DuckStation and PCSX2. Still to launch: FBNeo, Wii, Naomi.
 - Check sound by ear and the menu with a controller.
 - Melee through Slippi uses Slippi's own Dolphin build, which RetroBat does not bundle. It is not installed yet, and it needs its own menu entry.
-- World of Warcraft is not installed yet. It comes through Battle.net, which RetroBat does not scan, so it needs its own menu entry too. It needs 128 GB free on an SSD; the boot SSD has about 170 GB free. How the sticks, buttons and trackball map to movement, camera, targeting and abilities is still to design.
+- World of Warcraft: Forever (stretch goal, `p16`) is not installed yet. It comes through Battle.net, which RetroBat does not scan, so it needs its own menu entry too. It needs 128 GB free on an SSD; the boot SSD has about 170 GB free. The controls will use the game's own controller interface; how the sticks, buttons and trackball map onto it is still to design (`k33`).
 - Arcade mode dry run: on, restart, lands in the menu, off, restart.
 - Motherboard BIOS: Restore on AC Power Loss to Power On; XMP if the RAM choice allows it.
 - Take a fresh backup after the next round of changes.

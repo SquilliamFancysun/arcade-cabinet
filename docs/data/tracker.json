@@ -1,7 +1,7 @@
 {
   "meta": {
     "project": "Countertop Arcade Build",
-    "summary": "Neo Geo-style 2-player countertop cabinet with a clear acrylic control panel and a removable center trackball plate, built around a GTX 1080 PC, with four front GameCube ports and four USB ports for 4-player split-screen. Primary goals: retro game emulation, Super Smash Bros. Melee, and World of Warcraft PvP battlegrounds on the arcade controls.",
+    "summary": "Neo Geo-style 2-player countertop cabinet with a clear acrylic control panel and a removable center trackball plate, built around a GTX 1080 PC, with four front GameCube ports and four USB ports for 4-player split-screen. Goals, in order: retro game emulation, Cuphead on the arcade controls, World of Warcraft: Forever PvP battlegrounds on the arcade controls (stretch goal), and Super Smash Bros. Melee.",
     "asOf": "2026-12-11",
     "source": "Exported from the Claude artifact tracker (Countertop Arcade Build) on 2026-12-11."
   },
@@ -515,9 +515,9 @@
       "order": 26,
       "title": "Pick a game launcher / front-end",
       "kind": "decision",
-      "status": "todo",
+      "status": "done",
       "needs": [],
-      "detail": "Needs to launch emulators, Slippi, World of Warcraft (Battle.net) and Steam games from the sticks and trackball.",
+      "detail": "Done Dec 11: RetroBat (see the launcher decision). It needs to launch emulators, Cuphead and other Steam games, World of Warcraft: Forever (Battle.net) and Slippi from the sticks and trackball.",
       "updated": "2026-12-11"
     },
     {
@@ -541,12 +541,26 @@
       "order": 27,
       "title": "Install Steam, Dolphin + Slippi and Cuphead",
       "kind": "task",
+      "status": "doing",
+      "needs": [
+        "p06"
+      ],
+      "detail": "Steam is installed. Still to do: sign in to Steam, install Cuphead, install Slippi. Mainline Dolphin came with RetroBat.",
+      "updated": "2026-12-11"
+    },
+    {
+      "id": "p16",
+      "track": "computer",
+      "phase": "Software",
+      "order": 27.5,
+      "title": "Install Battle.net and World of Warcraft: Forever (stretch goal)",
+      "kind": "task",
       "status": "todo",
       "needs": [
         "p06"
       ],
-      "detail": "",
-      "updated": "2026-11-17"
+      "detail": "Needs 128 GB free on an SSD, so it goes on the boot SSD, not the Barracuda. RetroBat does not scan Battle.net, so add the menu entry by hand.",
+      "updated": "2026-12-11"
     },
     {
       "id": "c18",
@@ -1098,6 +1112,36 @@
       ],
       "detail": "",
       "updated": "2026-11-17"
+    },
+    {
+      "id": "k32",
+      "track": "controls",
+      "phase": "Test",
+      "order": 49.5,
+      "title": "Test Cuphead on the sticks, two players",
+      "kind": "task",
+      "status": "todo",
+      "needs": [
+        "k16",
+        "p08"
+      ],
+      "detail": "Primary goal. Cuphead should see each stick board as an XInput pad. Check move, jump, shoot, dash, EX, weapon switch and lock on the 8-button layout for both players.",
+      "updated": "2026-12-11"
+    },
+    {
+      "id": "k33",
+      "track": "controls",
+      "phase": "Test",
+      "order": 53.5,
+      "title": "Map the panel to WoW: Forever's controller interface (stretch goal)",
+      "kind": "task",
+      "status": "todo",
+      "needs": [
+        "k16",
+        "p16"
+      ],
+      "detail": "Work out how one stick and 8 buttons per player, and later the trackball, cover movement, camera, targeting and abilities in battlegrounds, using the game's own controller interface.",
+      "updated": "2026-12-11"
     }
   ],
   "bom": [
@@ -2483,8 +2527,8 @@
       "order": 8,
       "topic": "Target load",
       "state": "decided",
-      "choice": "Primary: (1) retro game emulation, (2) Super Smash Bros. Melee (Slippi), (3) World of Warcraft PvP battlegrounds on the arcade controls. Also Cuphead and lighter modern Steam couch co-op games",
-      "note": "Primary goals set Dec 11. Couch co-op added Nov 22. World of Warcraft needs 128 GB free on an SSD. Heavier new releases mean 1080p or upscaling at low-medium settings; the i5-7600K's 4 threads are the limit, and a used i7-7700K is the drop-in upgrade.",
+      "choice": "In order: (1) retro game emulation, (2) Cuphead on the arcade controls, (3) World of Warcraft: Forever PvP battlegrounds on the arcade controls (stretch goal), (4) Super Smash Bros. Melee (Slippi). Also lighter modern Steam couch co-op games",
+      "note": "Goals and their order set Dec 11. Couch co-op added Nov 22. World of Warcraft: Forever needs 128 GB free on an SSD. Heavier new releases mean 1080p or upscaling at low-medium settings; the i5-7600K's 4 threads are the limit, and a used i7-7700K is the drop-in upgrade.",
       "updated": "2026-12-11"
     },
     {
@@ -2542,10 +2586,10 @@
       "track": "computer",
       "order": 11,
       "topic": "Launcher / front-end",
-      "state": "open",
-      "choice": "Candidates: LaunchBox Big Box, Playnite fullscreen, ES-DE",
-      "note": "Big Box: Windows, paid ($30-75), built for cabinets, trackball/spinner navigation since 14.1. Playnite: Windows, free, good for Steam + emulators. ES-DE: free, Windows and Linux. Boot flow: auto-login a local account, start the front-end at login, notifications off.",
-      "updated": "2026-11-23"
+      "state": "decided",
+      "choice": "RetroBat",
+      "note": "Decided Dec 11; installed and tested on the bench PC. Free. It installs and configures the emulators and their controller mappings itself. Cuphead comes in through its Steam scan; Slippi and World of Warcraft: Forever (Battle.net) each need a hand-made menu entry. Passed over: LaunchBox Big Box (paid, most polished, emulators configured by hand), Playnite (strongest for PC libraries), ES-DE (same menu family without the automation). Boot flow: auto-login a local account, start the front-end at login, notifications off.",
+      "updated": "2026-12-11"
     },
     {
       "id": "d35",
@@ -2756,6 +2800,16 @@
       "choice": "HayBox firmware later",
       "note": "",
       "updated": "2026-11-17"
+    },
+    {
+      "id": "d40",
+      "track": "controls",
+      "order": 22.5,
+      "topic": "WoW on the arcade controls",
+      "state": "decided",
+      "choice": "Stretch goal: target World of Warcraft: Forever and map the panel to the game's own controller interface",
+      "note": "Set Dec 11. The button mapping is not designed yet (k33).",
+      "updated": "2026-12-11"
     }
   ],
   "staging": [

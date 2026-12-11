@@ -7,9 +7,9 @@ Generated from `docs/data/tracker.json` (data as of 2026-12-11). Don't edit this
 | Track | Done | In progress | Waiting | Ready | Total | % done | To buy | Ordered |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Cabinet | 6 | 2 | 21 | 6 | 35 | 17% | $500 | $0 |
-| Computer | 5 | 0 | 6 | 4 | 15 | 33% | $367 | $0 |
-| Controllers | 4 | 1 | 16 | 9 | 30 | 13% | $472 | $153 |
-| **All** | 15 | 3 | 43 | 19 | 80 | 19% | $1,339 | $153 |
+| Computer | 6 | 1 | 6 | 3 | 16 | 38% | $367 | $0 |
+| Controllers | 4 | 1 | 18 | 9 | 32 | 12% | $472 | $153 |
+| **All** | 16 | 4 | 45 | 18 | 83 | 19% | $1,339 | $153 |
 
 Parts budget: $1,339.14 to buy ($152.90 ordered so far), $179.95 optional, $228.40 for later add-ons. Before shipping and tax; rows marked Est. are placeholders.
 
@@ -21,7 +21,6 @@ Parts budget: $1,339.14 to buy ($152.90 ordered so far), $179.95 optional, $228.
 - Proposed: **Motherboard** (Computer): MSI Z270-A PRO (ATX) over the MSI Z170A Gaming M5
 - Proposed: **Power supply** (Computer): EVGA SuperNOVA 650 G2
 - Open: **RAM** (Computer): Corsair 2x8 GB DDR4-3000 alone with XMP, or all four sticks (32 GB) set manually to DDR4-2400 15-17-17-35 at 1.35 V
-- Open: **Launcher / front-end** (Computer): Candidates: LaunchBox Big Box, Playnite fullscreen, ES-DE
 - Proposed: **USB layout** (Computer): Picos, trackball, GC adapter, marquee LED on a 10-port powered hub; front USB direct to the motherboard
 - Open: **Player spacing** (Controllers): P1-P2 stick spacing, about 17-19 in in comparable builds
 - Open: **Panel depth** (Controllers): controlD is 380 mm now; trim to rest area + cluster + back row + margins (roughly 250-330 mm)
@@ -40,10 +39,10 @@ Parts budget: $1,339.14 to buy ($152.90 ordered so far), $179.95 optional, $228.
 
 **Blocking the most work** (unfinished tasks waiting on each)
 
+- 30: `k31` Design the removable trackball plate and blank cover (Controllers · Design)
 - 28: `c33` Size the speaker bays beside the screen (Cabinet · Critical dims)
-- 28: `k31` Design the removable trackball plate and blank cover (Controllers · Design)
+- 28: `k02` Lay out the control panel (Controllers · Design)
 - 26: `c25` Build a full-size cardboard mockup (Cabinet · Mockup)
-- 26: `k02` Lay out the control panel (Controllers · Design)
 - 23: `c26` Play-test the mockup and adjust the dimensions (Cabinet · Mockup)
 - 23: `k06` Design the front I/O plate and player port modules (Controllers · Front I/O)
 
@@ -154,7 +153,7 @@ Parts budget: $1,339.14 to buy ($152.90 ordered so far), $179.95 optional, $228.
 
 ## Computer
 
-5 of 15 done · 0 in progress · 6 waiting · 4 ready to start
+6 of 16 done · 1 in progress · 6 waiting · 3 ready to start
 
 ### Inventory (4/4)
 
@@ -175,12 +174,15 @@ Parts budget: $1,339.14 to buy ($152.90 ordered so far), $179.95 optional, $228.
 - [ ] `p15` **Reconnect the Barracuda as a second drive** · _ready_
   Plug its SATA data cable back in. In Disk Management, delete the old Windows partitions (this erases the first install) and make one new volume for replays, ROMs, media and older games. Then check in the BIOS that the SSD is still Boot Option #1.
 
-### Software (0/4)
+### Software (1/5)
 
-- [ ] `p07` **Pick a game launcher / front-end** · _ready, decision_
-  Needs to launch emulators, Slippi, World of Warcraft (Battle.net) and Steam games from the sticks and trackball.
-- [ ] `p08` **Install Steam, Dolphin + Slippi and Cuphead** · _ready_
-- [ ] `p09` **Set up G-Sync over DisplayPort, auto-login, boot to launcher** · _waiting_ · waiting on `p05`, `p07`, `p08`
+- [x] `p07` **Pick a game launcher / front-end** · _decision_
+  Done Dec 11: RetroBat (see the launcher decision). It needs to launch emulators, Cuphead and other Steam games, World of Warcraft: Forever (Battle.net) and Slippi from the sticks and trackball.
+- [ ] `p08` **Install Steam, Dolphin + Slippi and Cuphead** · _in progress_
+  Steam is installed. Still to do: sign in to Steam, install Cuphead, install Slippi. Mainline Dolphin came with RetroBat.
+- [ ] `p16` **Install Battle.net and World of Warcraft: Forever (stretch goal)** · _ready_
+  Needs 128 GB free on an SSD, so it goes on the boot SSD, not the Barracuda. RetroBat does not scan Battle.net, so add the menu entry by hand.
+- [ ] `p09` **Set up G-Sync over DisplayPort, auto-login, boot to launcher** · _waiting_ · waiting on `p05`, `p08`
   Auto-login to a local account, front-end at startup, notifications off, Windows Update active hours. BIOS: Restore after AC Power Loss set to Power On so the cab boots from its own power switch.
 - [ ] `p10` **Install the WinUSB driver for the GameCube adapter** · _waiting_ · waiting on `p08`, `k12`
   Zadig: List All Devices, pick WUP-028, install WinUSB. Adapter must be in Wii U mode.
@@ -200,13 +202,13 @@ Parts budget: $1,339.14 to buy ($152.90 ordered so far), $179.95 optional, $228.
 | Topic | State | Choice | Notes |
 |---|---|---|---|
 | Platform | Decided | Old gaming PC rebuilt around the GTX 1080 |  |
-| Target load | Decided | Primary: (1) retro game emulation, (2) Super Smash Bros. Melee (Slippi), (3) World of Warcraft PvP battlegrounds on the arcade controls. Also Cuphead and lighter modern Steam couch co-op games | Primary goals set Dec 11. Couch co-op added Nov 22. World of Warcraft needs 128 GB free on an SSD. Heavier new releases mean 1080p or upscaling at low-medium settings; the i5-7600K's 4 threads are the limit, and a used i7-7700K is the drop-in upgrade. |
+| Target load | Decided | In order: (1) retro game emulation, (2) Cuphead on the arcade controls, (3) World of Warcraft: Forever PvP battlegrounds on the arcade controls (stretch goal), (4) Super Smash Bros. Melee (Slippi). Also lighter modern Steam couch co-op games | Goals and their order set Dec 11. Couch co-op added Nov 22. World of Warcraft: Forever needs 128 GB free on an SSD. Heavier new releases mean 1080p or upscaling at low-medium settings; the i5-7600K's 4 threads are the limit, and a used i7-7700K is the drop-in upgrade. |
 | Monitor | Decided | 27" 1440p IPS, G-Sync Compatible over DisplayPort (LG 27GS75Q-B) | Changed from 24" 1080p on Nov 17 to fill the ~30" body: better for 4-player split-screen and 4:3 games (~22" picture). The GTX 1080 handles 1440p for Melee and Cuphead. |
 | Handheld split-screen | Later | HDMI multiviewer (e.g. OREI UHD-201MV, about $150) into the monitor's HDMI; the PC stays on DisplayPort | The LG 27GS75Q-B has no picture-by-picture. Two Steam Decks or other handhelds (e.g. WoW: Forever, which runs well on them) share the screen side by side, each about a 13.5 in letterboxed picture; audio usually from one source at a time. The PC's HDMI out can be one of the two sources. |
 | Motherboard | Proposed | MSI Z270-A PRO (ATX) over the MSI Z170A Gaming M5 | Both candidates are ATX. Z270-A PRO: native 6th/7th gen support, 2x USB 3.0 + 2x USB 2.0 internal headers (4 + 4 ports), clean. Its CPU is unknown; move the i5-7600K over unless it holds an i7-6700K/7700K. Neither board has Wi-Fi. |
 | Power supply | Proposed | EVGA SuperNOVA 650 G2 | Over the NEX750B: Super Flower Leadex, 80 Plus Gold, fully modular, ECO fan-stop mode (switch on the rear). 650 W covers the GTX 1080 + i5-7600K (roughly 300-350 W at full load). Use only the G2's own modular cables. |
 | RAM | Open | Corsair 2x8 GB DDR4-3000 alone with XMP, or all four sticks (32 GB) set manually to DDR4-2400 15-17-17-35 at 1.35 V | Mixed kits default to DDR4-2133. 32 GB only pays off if two WoW clients run on the PC. Run MemTest86 if all four stay in. |
-| Launcher / front-end | Open | Candidates: LaunchBox Big Box, Playnite fullscreen, ES-DE | Big Box: Windows, paid ($30-75), built for cabinets, trackball/spinner navigation since 14.1. Playnite: Windows, free, good for Steam + emulators. ES-DE: free, Windows and Linux. Boot flow: auto-login a local account, start the front-end at login, notifications off. |
+| Launcher / front-end | Decided | RetroBat | Decided Dec 11; installed and tested on the bench PC. Free. It installs and configures the emulators and their controller mappings itself. Cuphead comes in through its Steam scan; Slippi and World of Warcraft: Forever (Battle.net) each need a hand-made menu entry. Passed over: LaunchBox Big Box (paid, most polished, emulators configured by hand), Playnite (strongest for PC libraries), ES-DE (same menu family without the automation). Boot flow: auto-login a local account, start the front-end at login, notifications off. |
 | Operating system | Decided | Windows 11 for now (Rufus install, unsupported-CPU bypass); SteamOS tabled | Per Will, Nov 23. The GTX 1080 gets Windows security drivers through Oct 2028 and games, Battle.net and anti-cheat run natively. See the SteamOS row for revisiting later. |
 | SteamOS | Later | Revisit once SteamOS supports NVIDIA | Valve's NVIDIA work targets Turing and newer (GTX 16 / RTX 20 and up). NVIDIA's open kernel modules can't support Pascal, so the GTX 1080 probably won't be covered; switching would likely also mean a Radeon or a Turing-or-newer GeForce. |
 | USB layout | Proposed | Picos, trackball, GC adapter, marquee LED on a 10-port powered hub; front USB direct to the motherboard |  |
@@ -214,7 +216,7 @@ Parts budget: $1,339.14 to buy ($152.90 ordered so far), $179.95 optional, $228.
 
 ## Controllers
 
-4 of 30 done · 1 in progress · 16 waiting · 9 ready to start
+4 of 32 done · 1 in progress · 18 waiting · 9 ready to start
 
 ### Design (4/13)
 
@@ -277,14 +279,18 @@ Parts budget: $1,339.14 to buy ($152.90 ordered so far), $179.95 optional, $228.
 - [ ] `k16` **Wire the harness and route USB to the hub** · _waiting_ · waiting on `k15`, `k14`
 - [ ] `k17` **Install port modules; route GC to adapter and USB to PC** · _waiting_ · waiting on `k07`, `c14`
 
-### Test (0/4)
+### Test (0/6)
 
+- [ ] `k32` **Test Cuphead on the sticks, two players** · _waiting_ · waiting on `k16`, `p08`
+  Primary goal. Cuphead should see each stick board as an XInput pad. Check move, jump, shoot, dash, EX, weapon switch and lock on the 8-button layout for both players.
 - [ ] `k18` **Test four GameCube controllers in Slippi** · _waiting_ · waiting on `k17`, `p10`
   Set each port to GameCube Adapter for Wii U. Check the poll rate in the configure dialog.
 - [ ] `k19` **Overclock adapter polling to 1000 Hz (optional)** · _waiting_ · waiting on `k18`
   Follow the Slippi adapter overclock guide.
 - [ ] `k20` **Test 4-player split-screen with modern pads** · _waiting_ · waiting on `k08`, `k17`
 - [ ] `k21` **Check P1/P2 stick order holds across reboots** · _waiting_ · waiting on `k16`
+- [ ] `k33` **Map the panel to WoW: Forever's controller interface (stretch goal)** · _waiting_ · waiting on `k16`, `p16`
+  Work out how one stick and 8 buttons per player, and later the trackball, cover movement, camera, targeting and abilities in battlegrounds, using the game's own controller interface.
 
 ### Controllers decisions
 
@@ -306,6 +312,7 @@ Parts budget: $1,339.14 to buy ($152.90 ordered so far), $179.95 optional, $228.
 | Modern pads | Proposed | Four front USB-A ports, one per player module |  |
 | Wireless pads | Open | Xbox Wireless Adapter, optional |  |
 | XInput slots | Open | Sticks hold 2 of 4 XInput slots; pick how to free them for 4-pad games | Options: GP2040-CE input-mode switch, a USB power switch on the Pico leads, or per-game Steam Input settings. |
+| WoW on the arcade controls | Decided | Stretch goal: target World of Warcraft: Forever and map the panel to the game's own controller interface | Set Dec 11. The button mapping is not designed yet (k33). |
 | Melee on the sticks | Later | HayBox firmware later |  |
 
 ## Bill of materials

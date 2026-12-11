@@ -8,13 +8,14 @@ A 2-player countertop arcade cabinet for a friend's gaming den. The control pane
 
 ## Goals
 
-The cabinet is built for three things, in this order:
+The cabinet is built for four things, in this order:
 
 1. **Retro game emulation:** arcade and classic console games from one menu.
-2. **Super Smash Bros. Melee:** through Slippi, on GameCube controllers at the front ports.
-3. **World of Warcraft PvP battlegrounds:** played on the cabinet's arcade controls instead of a keyboard and mouse.
+2. **Cuphead:** played on the cabinet's arcade controls.
+3. **World of Warcraft: Forever PvP battlegrounds** (stretch goal): played on the arcade controls through the game's own controller interface, instead of a keyboard and mouse.
+4. **Super Smash Bros. Melee:** through Slippi, on GameCube controllers at the front ports.
 
-Cuphead and lighter Steam couch co-op games come after those.
+Lighter Steam couch co-op games come after those.
 
 ## At a glance
 
@@ -28,39 +29,40 @@ Cuphead and lighter Steam couch co-op games come after those.
 | Computer | i5-7600K, GTX 1080, SSD boot drive + 2 TB HDD, Windows 11. Proposed: MSI Z270-A PRO board, EVGA SuperNOVA 650 G2 PSU |
 | Display | LG 27GS75Q-B: 27" 1440p IPS, 180 Hz, G-Sync Compatible over DisplayPort, VESA 100 |
 | Audio | 2x Dayton DMA105-4 4" full-range drivers in sealed boxes beside the screen, ZK-TB21 2.1 amp board on the PSU's 12 V. Room kept for a sub |
-| Games | Primary: retro game emulation, Melee (Slippi), and World of Warcraft PvP battlegrounds on the arcade controls. Also Cuphead and lighter modern Steam couch co-op games |
+| Games | In order: retro game emulation, Cuphead on the arcade controls, World of Warcraft: Forever battlegrounds on the arcade controls (stretch goal), Melee (Slippi). Also lighter modern Steam couch co-op games |
 
 ## Current state (as of December 11, 2026)
 
-15 of 80 tracked tasks are done (19%) and 3 are in progress. Parts still to buy come to about $1,339 before shipping and tax, with $153 already ordered.
+16 of 83 tracked tasks are done (19%) and 4 are in progress. Parts still to buy come to about $1,339 before shipping and tax, with $153 already ordered.
 
 | Track | Done | In progress | Waiting on other tasks | Ready to start |
 |---|---:|---:|---:|---:|
 | Cabinet | 6 / 35 | 2 | 21 | 6 |
-| Computer | 5 / 15 | 0 | 6 | 4 |
-| Controllers | 4 / 30 | 1 | 16 | 9 |
+| Computer | 6 / 16 | 1 | 6 | 3 |
+| Controllers | 4 / 32 | 1 | 18 | 9 |
 
 **Done so far**
 
 - **Cabinet:** imported the We Build Stuff full-size plan into Onshape as a reference, set the build basis (standard 36" counter), measured the main players' elbow and eye heights, pinned down the side-profile and front critical dimensions, and set the body width so the control panel fits between the side walls.
 - **Controls:** chose clear acrylic for the panel. Bought the stage 1 fitment parts (both JLF sticks plus Sanwa and Seimitsu button samples) and picked clear Seimitsu buttons after feeling both. Modeled placeholder bodies for the panel parts in Onshape. Cut acrylic hole-fit coupons at the Makerspace on Dec 2, and all the fits were good.
-- **Computer:** took inventory (CPU, RAM, PSUs, coolers, USB headers, Windows key). The bench build posts, and Windows 11 now runs from a spare SSD (Dec 2).
+- **Computer:** took inventory (CPU, RAM, PSUs, coolers, USB headers, Windows key). The bench build posts, and Windows 11 now runs from a spare SSD (Dec 2). RetroBat is the front-end (Dec 11); see [pc/README.md](pc/README.md) for the PC's setup state.
 
 **In progress**
 
 - Master sketch with variables in Onshape (`c03`)
 - Converting the Part Studio to an Assembly and checking fit (`c05`)
 - Ordering the 22 clear buttons (`k09`); the two Kori balltops are already in hand
+- Installing the games (`p08`): Steam is on; Cuphead and Slippi are still to go
 
 **Ready to start next.** The first two unblock the most work:
 
 - Size the speaker bays beside the screen (`c33`). 28 tasks wait on this, through the cardboard mockup.
-- Design the removable trackball plate and its blank cover (`k31`). 28 tasks wait on this, through the panel layout.
+- Design the removable trackball plate and its blank cover (`k31`). 30 tasks wait on this, through the panel layout.
 - Design the front I/O plate and player port modules (`k06`)
 - Order the monitor and measure the real unit (`p05`)
 - Reconnect the Barracuda HDD as a second drive (`p15`)
 - Order the stage 2 lighting and aesthetic samples (`k29`)
-- Also ready: internal bay layout, monitor mount and bezel, service access, ShopBot training, launcher choice, underside engraving, encoder board order
+- Also ready: internal bay layout, monitor mount and bezel, service access, ShopBot training, underside engraving, encoder board order
 
 **Critical path to the first cuts**
 
@@ -131,9 +133,9 @@ To add: `monitorBodyW` 613.5, `monitorBodyH` 371.6 and `monitorBodyD` 51.3 (LG s
 ### Computer
 
 - **Platform:** the old gaming PC rebuilt around its GTX 1080. The bench build runs an i5-7600K with Windows on a spare SSD; the 2 TB Barracuda becomes the second drive. Proposed picks from the spare parts: MSI Z270-A PRO over the Z170A Gaming M5, and the EVGA SuperNOVA 650 G2 over the NEX750B. Keep one Hyper 212-class cooler (plan about 170 mm clearance above the board).
-- **Target load:** emulators for arcade and classic console games, Melee on Slippi, and World of Warcraft battlegrounds, with Cuphead and lighter modern Steam couch co-op games after those. World of Warcraft needs 128 GB free on an SSD. The i5-7600K's 4 threads are the limit for heavier games; a used i7-7700K is the drop-in upgrade.
+- **Target load:** emulators for arcade and classic console games, Cuphead, World of Warcraft: Forever battlegrounds and Melee on Slippi, with lighter modern Steam couch co-op games after those. World of Warcraft: Forever needs 128 GB free on an SSD. The i5-7600K's 4 threads are the limit for heavier games; a used i7-7700K is the drop-in upgrade.
 - **OS:** Windows 11 for now (installed through Rufus because of the unsupported CPU). SteamOS is tabled until it supports NVIDIA, which likely won't include Pascal cards.
-- **Boot experience (planned):** auto-login to a local account and straight into a game front-end instead of the desktop, with the BIOS set to power on when AC returns so the cab starts from its own switch. Front-end candidates: LaunchBox Big Box, Playnite fullscreen, ES-DE.
+- **Boot experience (planned):** auto-login to a local account and straight into a game front-end instead of the desktop, with the BIOS set to power on when AC returns so the cab starts from its own switch. The front-end is RetroBat, which is installed on the bench PC. Cuphead comes into its menu through Steam; Slippi and World of Warcraft: Forever each need their own menu entry.
 - **Monitor:** a 27" 1440p IPS (LG 27GS75Q-B) instead of the original 24" 1080p. It fills the body, works better for 4-player split-screen, and still shows 4:3 games at about 22". It runs G-Sync Compatible over DisplayPort. The cab is drawn around LG's no-stand body spec (613.5 x 371.6 x 51.3 mm), so measure the real unit before setting the bezel opening. Drop-in alternates in the same body: 27GS75QX-B and the older 27GR75Q-B. It runs off an external 19 V brick that needs a spot in the bay.
 
 ### Audio
@@ -153,7 +155,7 @@ To add: `monitorBodyW` 613.5, `monitorBodyH` 371.6 and `monitorBodyD` 51.3 (LG s
 | Panel sheet color | Pick after the tinted sample |
 | XInput slots | How the sticks free their slots for 4-pad games: GP2040-CE mode switch, USB power switch, or Steam Input |
 | RAM | Corsair 2x8 GB at XMP, or all four sticks (32 GB) at DDR4-2400 |
-| Launcher / front-end | Big Box, Playnite or ES-DE |
+| WoW: Forever button mapping | The game's own controller interface is the target; how one stick and 8 buttons per player (and later the trackball) cover it isn't designed yet (`k33`) |
 | Base or wall mount | Decide with the friend once the den has a layout |
 | Proposed, waiting for an OK | Motherboard (Z270-A PRO), PSU (650 G2), USB layout, encoder board, GameCube adapter, front USB, speaker placement, drivers + amp |
 
@@ -174,7 +176,7 @@ To add: `monitorBodyW` 613.5, `monitorBodyH` 371.6 and `monitorBodyD` 51.3 (LG s
 | Nov 22 | Oversized, removable front I/O plate and spare interior room for later add-ons. Couch co-op Steam games added to the target load. Computer platform proposed. |
 | Nov 23 | Onshape variable table in place; body width set to match the panel. Stage 1 samples arrived, and clear Seimitsu buttons won over Sanwa. Every button became a 30 mm PS-14-KN with color-coded roles. Audio set at two 4" drivers with room for a sub. Windows 11 chosen for now. |
 | Dec 1-2 | Bench build posts; Windows 11 moved onto an SSD. The trackball became a later add-on on its own removable plate. Acrylic hole-fit coupons cut, all good. Plywood test panel added before the final cut. |
-| Dec 11 | GitHub repo started; tracker exported to GitHub Pages. Primary goals written down: retro game emulation, Melee, and World of Warcraft battlegrounds on the arcade controls. |
+| Dec 11 | GitHub repo started; tracker exported to GitHub Pages. Goals written down in order: retro game emulation, Cuphead on the arcade controls, World of Warcraft: Forever battlegrounds on the arcade controls (stretch goal), Melee. RetroBat chosen as the front-end. |
 
 ## Repository layout
 
